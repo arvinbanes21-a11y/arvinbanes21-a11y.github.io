@@ -26,16 +26,19 @@ export default function Nav() {
 
   // Match the nav to whichever section sits under its top strip.
   useEffect(() => {
-    setNavTone('cream');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setNavTone((entry.target as HTMLElement).dataset.tone as Tone);
-        }
-      },
-      { rootMargin: '0px 0px -95% 0px' }
-    );
-    document.querySelectorAll('section[data-tone]').forEach((section) => observer.observe(section));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('section[data-tone]'));
+    // The observer only says something crossed the strip; ask which section is under the nav's
+    // centre line, since entry order and edge-touching neighbours make entries unreliable.
+    const sync = () => {
+      const under = sections.find((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= 32 && bottom > 32;
+      });
+      setNavTone((under?.dataset.tone as Tone) ?? 'cream');
+    };
+    sync();
+    const observer = new IntersectionObserver(sync, { rootMargin: '0px 0px -95% 0px' });
+    sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [pathname]);
 

@@ -25,10 +25,9 @@ export default function Hero() {
     gsap.registerPlugin(ScrollTrigger);
     // Whether the rotated panel now sits under the nav's centre. Portrait screens get
     // covered later than landscape ones, so a fixed progress threshold would be wrong.
-    const panelUnderNav = () => {
+    const panelUnderNav = (box: DOMRect) => {
       const panel = panelRef.current!;
       const half = panel.offsetWidth / 2;
-      const box = sectionRef.current!.getBoundingClientRect();
       const local = new DOMMatrix(getComputedStyle(panel).transform)
         .inverse()
         .transformPoint(new DOMPoint(innerWidth / 2 - box.left - panel.offsetLeft - half, 32 - box.top - panel.offsetTop - half));
@@ -42,16 +41,28 @@ export default function Hero() {
         // On the timeline, not the trigger: this runs every scrub frame, so the turn and
         // the nav tone follow the smoothed panel rather than the raw scroll position.
         onUpdate: () => {
-          turnRef.current = gsap.utils.clamp(0, 1, (tl.progress() - 0.2) / 0.6);
-          const tone = panelUnderNav() ? 'navy' : 'cream';
-          // Keep the section's tone current too: the nav's observer reads it once the pin releases.
-          sectionRef.current!.dataset.tone = tone;
-          setNavTone(tone);
+          const progress = tl.progress();
+          turnRef.current = gsap.utils.clamp(0, 1, (progress - 0.2) / 0.6);
+          // What the nav's section observer reads for the hero when scrolling back into it.
+          sectionRef.current!.dataset.tone = progress >= 1 ? 'navy' : 'cream';
+          // Refreshes re-render the timeline against a temporarily reverted layout, and once the
+          // hero is past the nav the observer owns the tone. (isRefreshing is missing from GSAP's typings.)
+          if ((ScrollTrigger as unknown as { isRefreshing?: boolean }).isRefreshing) return;
+          const box = sectionRef.current!.getBoundingClientRect();
+          if (box.bottom <= 32) return;
+          setNavTone(panelUnderNav(box) ? 'navy' : 'cream');
         },
       });
       tl
         .to(panelRef.current, { x: 0, y: 0, ease: 'none' }, 0)
         .to(textRef.current, { opacity: 0, y: -40, ease: 'none', duration: 0.4 }, 0.3);
+      // The pin adds a screen of scroll above every later section, so a deep link like /#work
+      // that the browser already jumped to lands one screen short. Build the pin now, then re-jump.
+      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) {
+        ScrollTrigger.refresh();
+        target.scrollIntoView();
+      }
     });
     return () => mm.revert();
   }, []);
