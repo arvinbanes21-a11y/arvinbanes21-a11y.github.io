@@ -188,6 +188,27 @@ html[data-nav-tone='navy'] .site-nav {
 .link-underline {
   background-size: 100% 1px;
 }
+/* Work rows: a mouse reveals each cover on hover or focus; touch screens always show it. */
+.work-cover,
+.work-title {
+  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-cover {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  .work-row:hover .work-cover,
+  .work-row:focus-visible .work-cover {
+    opacity: 1;
+    transform: none;
+  }
+  .work-row:hover .work-title,
+  .work-row:focus-visible .work-title {
+    transform: translateX(8px);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .nav-link:hover {
     background-size: 100% 1px;

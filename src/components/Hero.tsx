@@ -43,7 +43,10 @@ export default function Hero() {
         // the nav tone follow the smoothed panel rather than the raw scroll position.
         onUpdate: () => {
           turnRef.current = gsap.utils.clamp(0, 1, (tl.progress() - 0.2) / 0.6);
-          setNavTone(panelUnderNav() ? 'navy' : 'cream');
+          const tone = panelUnderNav() ? 'navy' : 'cream';
+          // Keep the section's tone current too: the nav's observer reads it once the pin releases.
+          sectionRef.current!.dataset.tone = tone;
+          setNavTone(tone);
         },
       });
       tl

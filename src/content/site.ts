@@ -75,9 +75,9 @@ export const projects: Project[] = [
     role: 'Thesis group leader',
     year: '2026-2027',
     stack: ['Flutter', 'Python', 'Depth Anything V2', 'ARKit / ARCore', 'Computer Vision'],
-    coverImage: 'https://images.unsplash.com/photo-1633493106185-8884948a313b?auto=format&fit=crop&q=80&w=1200',
+    coverImage: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=1200',
     images: [
-      'https://images.unsplash.com/photo-1633493106185-8884948a313b?auto=format&fit=crop&q=80&w=1200',
+      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=1200',
       'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=1200',
     ],
     problem: 'Logging meals by hand means guessing portion sizes, and those guesses make calorie and macronutrient logs inaccurate.',
