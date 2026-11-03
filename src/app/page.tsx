@@ -1,4 +1,6 @@
+import About from '@/components/About';
 import Hero from '@/components/Hero';
+import Path from '@/components/Path';
 import WorkList from '@/components/WorkList';
 
 export default function Home() {
@@ -6,7 +8,9 @@ export default function Home() {
     <main>
       <Hero />
       <WorkList />
-      <section id="about" data-tone="cream" className="h-[100dvh]" />
+      <About />
+      <Path />
+      <section id="contact" data-tone="navy" className="h-[100dvh] bg-navy" />
     </main>
   );
 }

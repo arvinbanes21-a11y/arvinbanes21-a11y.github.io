@@ -57,7 +57,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100dvh]">
+    <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100dvh] overflow-clip">
       <div
         ref={panelRef}
         aria-hidden
