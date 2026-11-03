@@ -1,33 +1,23 @@
 import './globals.css';
 import { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { ThemeProvider } from '@/context/ThemeContext';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import PerformanceBackground from '@/components/PerformanceBackground';
+import { Instrument_Serif, Montserrat } from 'next/font/google';
+import { profile } from '@/content/site';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const serif = Instrument_Serif({ weight: '400', subsets: ['latin'], variable: '--font-serif', display: 'swap' });
+const sans = Montserrat({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Arvin Banes — Personal Portfolio & Alter-Ego',
-  description: 'Multi-disciplinary portfolio of Arvin Banes featuring interactive particle background and alter-ego dark mode.',
+  title: `${profile.name} | AI-powered web and mobile apps`,
+  description: profile.headline,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`scroll-smooth ${inter.variable}`}>
-      <body className="min-h-[100dvh] flex flex-col antialiased relative">
-        <ThemeProvider>
-          <PerformanceBackground />
-          
-          <Navbar />
-          <main className="flex-grow relative z-10">{children}</main>
-          <Footer />
-        </ThemeProvider>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+      <body>
+        <div className="breath-shade" aria-hidden />
+        <div className="grain" aria-hidden />
+        {children}
       </body>
     </html>
   );

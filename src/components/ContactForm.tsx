@@ -2,12 +2,11 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, CheckCircle, AlertCircle, Mail, MapPin, Copy, Check } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
 import ScrollReveal from '@/components/ScrollReveal';
 import { usePerformanceProfile } from '@/hooks/usePerformanceProfile';
 
 export default function ContactForm() {
-  const { isDark } = useTheme();
+  const isDark = false; // Task 8 restyles this form for the cream/navy design
   const performanceProfile = usePerformanceProfile();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -103,25 +102,6 @@ export default function ContactForm() {
       setEmail('');
       setProjectBrief('');
 
-      // The email is the primary action. Keep the optional backup off the success path.
-      if (process.env.NEXT_PUBLIC_FIREBASE_API_KEY && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
-        void (async () => {
-          try {
-            const [{ db }, { collection, addDoc }] = await Promise.all([
-              import('@/lib/firebase'),
-              import('firebase/firestore'),
-            ]);
-            await addDoc(collection(db, 'contactSubmissions'), {
-              name,
-              email,
-              projectBrief,
-              createdAt: new Date().toISOString(),
-            });
-          } catch (error) {
-            console.warn('Firestore backup skipped:', error);
-          }
-        })();
-      }
     } catch (err: any) {
       console.error('Contact submit error:', err);
       setErrorMsg(err.message || 'Failed to submit form. Please check your inputs or try again.');
