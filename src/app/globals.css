@@ -158,3 +158,42 @@ section {
     animation: none;
   }
 }
+
+/* Nav: picks up the tone of the section beneath it. */
+.site-nav {
+  color: var(--navy);
+  background: rgb(248 240 229 / 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: color 300ms ease, background-color 300ms ease;
+}
+html[data-nav-tone='navy'] .site-nav {
+  color: var(--cream);
+  background: rgb(8 32 82 / 0.82);
+}
+
+/* Interaction details shared by links and buttons. */
+.press {
+  transition: transform 160ms ease-out;
+}
+.press:active {
+  transform: scale(0.97);
+}
+.nav-link,
+.link-underline {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 250ms var(--ease-out);
+  padding-bottom: 2px;
+}
+.link-underline {
+  background-size: 100% 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    background-size: 100% 1px;
+  }
+  .link-underline:hover {
+    background-size: 0 1px;
+    background-position: right bottom;
+  }
+}

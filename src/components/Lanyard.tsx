@@ -248,7 +248,6 @@ function Band({
 
   const vec = new THREE.Vector3();
   const ang = new THREE.Vector3();
-  const rot = new THREE.Vector3();
   const dir = new THREE.Vector3();
 
   const segmentProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 2, linearDamping: 2 } as const;
@@ -407,12 +406,15 @@ function Band({
         cardRef.current.addForce({ x: Math.sin((swayTime.current * 2 * Math.PI) / BREATH_SECONDS) * SWAY_FORCE, y: 0, z: 0 }, true);
       }
 
+      // Spring the card's yaw toward a target: a little toward the cursor, plus a half
+      // turn as the scroll dive progresses. The error is wrapped to ±π so 180° is stable.
       ang.copy(cardRef.current.angvel());
-      rot.copy(cardRef.current.rotation()); // quaternion x/y/z
-      const look = lookRef.current * 0.35; // radians toward the cursor
-      const turn = (turnRef?.current ?? 0) * Math.PI; // the scroll dive turns the card around
-      const targetQy = Math.sin((turn + look) / 2);
-      cardRef.current.setAngvel({ x: ang.x, y: ang.y - (rot.y - targetQy) * 0.25, z: ang.z });
+      const q = cardRef.current.rotation();
+      const yaw = 2 * Math.atan2(q.y, q.w);
+      const look = lookRef.current * 0.35;
+      const turn = (turnRef?.current ?? 0) * Math.PI;
+      const error = Math.atan2(Math.sin(yaw - turn - look), Math.cos(yaw - turn - look));
+      cardRef.current.setAngvel({ x: ang.x, y: ang.y - error * 0.125, z: ang.z });
     }
   });
 

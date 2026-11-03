@@ -1,9 +1,10 @@
-import { profile } from '@/content/site';
+import Hero from '@/components/Hero';
 
 export default function Home() {
   return (
     <main>
-      <h1 className="font-serif">{profile.name}</h1>
+      <Hero />
+      <section id="work" data-tone="navy" className="h-[100dvh] bg-navy" />
     </main>
   );
 }
