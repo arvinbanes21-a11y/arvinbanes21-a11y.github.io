@@ -75,7 +75,7 @@ export default function Hero() {
             <a
               ref={contactRef}
               href="#contact"
-              className="press inline-block rounded bg-navy px-7 py-3.5 text-sm font-semibold text-cream"
+              className="press inline-block rounded bg-navy px-7 py-3.5 text-sm font-semibold text-cream focus-visible:outline-navy"
             >
               Contact
             </a>
