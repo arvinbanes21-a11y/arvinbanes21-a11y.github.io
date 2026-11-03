@@ -75,6 +75,8 @@ section {
   z-index: 60;
   pointer-events: none;
   background: var(--navy);
+  /* Resting value: with the animation off (reduced motion) the layer must stay clear. */
+  opacity: 0;
   animation: breathe-shade var(--breath) ease-in-out infinite alternate;
 }
 

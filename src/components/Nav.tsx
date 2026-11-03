@@ -37,9 +37,20 @@ export default function Nav() {
       setNavTone((under?.dataset.tone as Tone) ?? 'cream');
     };
     sync();
-    const observer = new IntersectionObserver(sync, { rootMargin: '0px 0px -95% 0px' });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // A 1px strip on that line, so the observer fires exactly when a section edge crosses it.
+    // Its bottom margin depends on the viewport height, so rebuild it on resize.
+    let observer: IntersectionObserver | undefined;
+    const watch = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(sync, { rootMargin: `-32px 0px ${33 - innerHeight}px 0px` });
+      sections.forEach((section) => observer!.observe(section));
+    };
+    watch();
+    addEventListener('resize', watch);
+    return () => {
+      observer?.disconnect();
+      removeEventListener('resize', watch);
+    };
   }, [pathname]);
 
   return (
