@@ -1,0 +1,206 @@
+// All site content lives here. No path aliases: `npm test` runs this file directly in Node.
+
+export const BREATH_SECONDS = 7;
+
+export interface Profile {
+  name: string;
+  headline: string;
+  currently: string;
+  bio: string[];
+  services: string[];
+  portraitUrl: string;
+  resumeUrl: string;
+  social: { github?: string; twitter?: string; linkedin?: string; email: string };
+}
+
+export interface Project {
+  slug: string;
+  title: string;
+  outcome: string;
+  role: string;
+  year: string;
+  stack: string[];
+  coverImage: string;
+  images: string[];
+  problem: string;
+  built: string;
+  result: string;
+  liveUrl?: string;
+  githubUrl?: string;
+}
+
+export interface TimelineItem {
+  period: string;
+  role: string;
+  org: string;
+  description: string;
+  now?: boolean;
+}
+
+export interface Cert {
+  title: string;
+  issuer: string;
+  date: string;
+  url?: string;
+}
+
+export const profile: Profile = {
+  name: 'Arvin F. Bañes',
+  headline: 'I design and ship AI-powered web & mobile apps.',
+  currently: 'Currently building an AR food-portion app for my thesis.',
+  bio: [
+    "Hi! I'm a Computer Science student who loves turning ideas into apps people actually enjoy using. I've built web and mobile apps, AI-powered study tools, a class scheduling system, and an online tutoring platform. Right now I'm researching how to estimate food portions from a single photo using AR and computer vision.",
+    "I like being part of the whole journey: sketching the idea, designing the screens, connecting the APIs and databases, and adding the smart features at the end. Along the way I picked up data science and cybersecurity too, because I'm curious about how things work under the hood.",
+    'What I care about most: building things that work well, look good, and feel easy to use.',
+  ],
+  services: [
+    'Web apps for your business or idea',
+    'Mobile apps (Flutter)',
+    'AI features: smart search, quizzes, assistants',
+  ],
+  portraitUrl: '/profile-light.png',
+  resumeUrl: '/resume.pdf',
+  social: {
+    github: 'https://github.com/abanes-creator',
+    twitter: 'https://x.com/banes_arvin',
+    email: 'arvinbanes21@gmail.com',
+  },
+};
+
+export const projects: Project[] = [
+  {
+    slug: 'ar-depth-fusion',
+    title: 'AR-Anchored Monocular Depth Fusion',
+    outcome: 'Estimates food volume and macros from one overhead photo.',
+    role: 'Thesis group leader',
+    year: '2026-2027',
+    stack: ['Flutter', 'Python', 'Depth Anything V2', 'ARKit / ARCore', 'Computer Vision'],
+    coverImage: 'https://images.unsplash.com/photo-1633493106185-8884948a313b?auto=format&fit=crop&q=80&w=1200',
+    images: [
+      'https://images.unsplash.com/photo-1633493106185-8884948a313b?auto=format&fit=crop&q=80&w=1200',
+      'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&q=80&w=1200',
+    ],
+    problem: 'Logging meals by hand means guessing portion sizes, and those guesses make calorie and macronutrient logs inaccurate.',
+    built: 'A Flutter app that takes a single overhead photo, estimates depth with Depth Anything V2, anchors the scale with AR, and estimates the food volume and macronutrients.',
+    result: 'In progress as my senior thesis, which I lead. The goal is portion logging that needs only one photo.',
+  },
+  {
+    slug: 'ai-quiz-engine',
+    title: 'AI Note-Taking & Quiz Synthesis Engine',
+    outcome: 'Turns lecture notes into quizzes and flashcards.',
+    role: 'Developer, Programming 2 project',
+    year: '2025',
+    stack: ['Next.js', 'TypeScript', 'LLM API', 'Prisma', 'Tailwind CSS'],
+    coverImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=1200',
+    images: ['https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=1200'],
+    problem: 'Students have notes and learning modules but no quick way to practice with them before an exam.',
+    built: 'A web app where students add their notes or modules, and an AI API turns them into quizzes, flashcards, and personalized study guides.',
+    result: 'A live app students can use to review and reinforce what they have studied.',
+    liveUrl: 'https://noter-steel.vercel.app/',
+    githubUrl: 'https://github.com/arvinbanes21-a11y/noter',
+  },
+  {
+    slug: 'java-class-scheduler',
+    title: 'Automated Class Scheduling System',
+    outcome: 'Generates clash-free class timetables from constraints.',
+    role: 'Java developer',
+    year: '2025',
+    stack: ['Java', 'Constraint Solver', 'Algorithms', 'SQLite', 'JavaFX'],
+    coverImage: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200',
+    images: ['https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200'],
+    problem: 'Building a school timetable by hand means juggling teacher availability, subjects, classrooms, and sections, and conflicts slip through.',
+    built: 'My first Java system: administrators enter teachers, subjects, classrooms, and sections, and a constraint solver generates a schedule that satisfies every rule.',
+    result: 'Valid, clash-free schedules without building the timetable by hand.',
+  },
+  {
+    slug: 'online-tutoring-hub',
+    title: 'Web-Based Online Tutoring Hub',
+    outcome: 'Connects student tutors with students who need help.',
+    role: 'Developer, Software Engineering capstone',
+    year: '2026',
+    stack: ['Next.js', 'PostgreSQL', 'Prisma', 'NextAuth', 'Tailwind CSS'],
+    coverImage: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200',
+    images: ['https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1200'],
+    problem: 'Students who need help in a subject have no simple way to find a tutor, and students who could tutor have no place to offer it.',
+    built: 'A web platform where students offer tutoring or find and hire tutors, with appointment booking, direct messaging, and subject reviews.',
+    result: 'Shipped as our Software Engineering capstone and live on GitHub Pages.',
+    liveUrl: 'https://arvinbanes21-a11y.github.io/spts/',
+    githubUrl: 'https://github.com/arvinbanes21-a11y/spts',
+  },
+  {
+    slug: 'aura-digital-wealth',
+    title: 'Aura Digital Wealth Platform',
+    outcome: 'Tracks a portfolio with live valuation charts and payments.',
+    role: 'Developer',
+    year: '2025',
+    stack: ['Next.js', 'PostgreSQL (Neon)', 'PayMongo API', 'Chart.js'],
+    coverImage: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&q=80&w=1200',
+    images: ['https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&q=80&w=1200'],
+    problem: 'Tracking investments means checking asset values, transaction history, and payments in separate places.',
+    built: 'A financial analytics and portfolio tracking app with real-time asset valuation charts, transaction history, and PayMongo payment integration.',
+    result: 'One place to see what a portfolio is worth and how it got there.',
+  },
+];
+
+export const timeline: TimelineItem[] = [
+  {
+    period: 'June 2023',
+    role: 'Earned TESDA Computer Systems Servicing NC II',
+    org: 'TESDA',
+    description: 'Hands-on competency in computer hardware, system configuration, networking, server setup, troubleshooting, and maintenance.',
+  },
+  {
+    period: 'August 2023',
+    role: 'Began BS Computer Science',
+    org: 'University of San Agustin',
+    description: 'The start of my formal journey in software development, problem-solving, and computing.',
+  },
+  {
+    period: 'March 2025',
+    role: 'Java system developer',
+    org: 'Automated Class Scheduling System',
+    description: 'Built a Java system that generates valid class schedules from teacher availability, subjects, classrooms, and sections.',
+  },
+  {
+    period: 'December 2025',
+    role: 'AI-powered application developer',
+    org: 'AI Note-Taking & Quiz Engine',
+    description: 'Built a web app that turns notes and learning modules into quizzes and flashcards using an AI API.',
+  },
+  {
+    period: 'April 2026',
+    role: 'Developer, Software Engineering capstone',
+    org: 'Web-Based Online Tutoring Hub',
+    description: 'Built a tutoring platform where students offer tutoring or find and hire tutors.',
+  },
+  {
+    period: '2026-2027',
+    role: 'Thesis group leader',
+    org: 'University of San Agustin',
+    description: 'Leading a Flutter app that estimates food volume and macronutrients from a single overhead photo.',
+    now: true,
+  },
+];
+
+export const certs: Cert[] = [
+  { title: 'Networking Basics', issuer: 'Cisco Networking Academy', date: 'September 2026', url: '/certs/networking-basics.pdf' },
+  { title: 'Introduction to Data Science', issuer: 'Cisco Networking Academy', date: 'August 2026', url: '/certs/intro-to-data-science.pdf' },
+  { title: 'JavaScript Essentials 1', issuer: 'Cisco Networking Academy', date: 'August 2026', url: '/certs/javascript-essentials-1.pdf' },
+  { title: 'Computer Systems Servicing NC II', issuer: 'TESDA', date: 'June 2023' },
+];
+
+export const skillCategories: { category: string; skills: string[] }[] = [
+  { category: 'Building with AI', skills: ['Prompt engineering', 'AI-assisted development (Claude Code)', 'Reviewing and testing AI-written code'] },
+  { category: 'Building and shipping', skills: ['Next.js / React', 'Java', 'Flutter (thesis, in progress)', 'AI API integration', 'Git and GitHub', 'Deployment (Netlify, GitHub Pages)'] },
+  { category: 'Certified foundations', skills: ['Networking Basics (Cisco)', 'Data Science Fundamentals (Cisco)', 'JavaScript Essentials (Cisco)', 'Computer Systems Servicing (TESDA NC II)'] },
+  { category: 'Research and teamwork', skills: ['AR and computer vision (thesis research)', 'Thesis group leadership', 'Team collaboration (capstone group)'] },
+];
+
+export function getProject(slug: string): Project | undefined {
+  return projects.find((p) => p.slug === slug);
+}
+
+export function getNextProject(slug: string): Project {
+  const i = projects.findIndex((p) => p.slug === slug);
+  return projects[(i + 1) % projects.length];
+}

@@ -6,7 +6,8 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test src/content/site.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
