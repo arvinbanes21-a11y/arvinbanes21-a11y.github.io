@@ -7,6 +7,7 @@ import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
 import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
+import { BREATH_SECONDS } from '@/content/site';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
@@ -16,7 +17,7 @@ useGLTF.preload('/lanyard/card.glb');
 const BLANK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-// Woven fabric strap texture generator with signature brand blue ribbon and monospace "// PROFESSIONAL • ARVIN.DEV" printed text
+// Woven navy strap texture with the name printed in cream.
 const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
   if (typeof document === 'undefined') return BLANK_PIXEL;
   const canvas = document.createElement('canvas');
@@ -25,16 +26,15 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return BLANK_PIXEL;
 
-  // Rich Brand Blue / Navy Woven Fabric Base (#1F4075 / #16335F) matching primary buttons
   const grad = ctx.createLinearGradient(0, 0, 0, 64);
-  grad.addColorStop(0, '#255496');
-  grad.addColorStop(0.5, '#1F4075');
-  grad.addColorStop(1, '#132C54');
+  grad.addColorStop(0, '#0B2A66');
+  grad.addColorStop(0.5, '#082052');
+  grad.addColorStop(1, '#05163A');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 64);
 
-  // Subtle Woven Fabric Ribbing (Horizontal Fine Lines)
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  // Fine woven ribbing
+  ctx.strokeStyle = 'rgba(248, 240, 229, 0.10)';
   ctx.lineWidth = 1;
   for (let y = 0; y < 64; y += 3) {
     ctx.beginPath();
@@ -42,10 +42,7 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
     ctx.lineTo(1024, y);
     ctx.stroke();
   }
-
-  // Subtle Cross Weave Texture
-  ctx.strokeStyle = 'rgba(11, 16, 60, 0.45)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(5, 22, 58, 0.45)';
   for (let x = 0; x < 1024; x += 5) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -53,26 +50,26 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
     ctx.stroke();
   }
 
-  // Soft Golden Yellow Edge Pinstripes matching button & header accents
-  ctx.fillStyle = 'rgba(245, 185, 66, 0.7)';
+  // Cream edge pinstripes
+  ctx.fillStyle = 'rgba(248, 240, 229, 0.5)';
   ctx.fillRect(0, 1, 1024, 2);
   ctx.fillRect(0, 61, 1024, 2);
 
-  // Monospace Printed Text Repeating along Strap: "// PROFESSIONAL   •   ARVIN.DEV"
-  ctx.font = 'bold 22px monospace';
-  ctx.fillStyle = '#ffffff';
+  ctx.font = '600 22px sans-serif';
+  ctx.fillStyle = '#F8F0E5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
-  const textString = '// PROFESSIONAL   •   ARVIN.DEV   •   ';
-  const patternWidth = 450; // Distance between repeats
-
-  for (let x = 225; x < 1024 + patternWidth; x += patternWidth) {
+  const textString = 'ARVIN F. BAÑES   \u2726   ';
+  const patternWidth = 340;
+  for (let x = patternWidth / 2; x < 1024 + patternWidth; x += patternWidth) {
     ctx.fillText(textString, x, 33);
   }
 
   return canvas.toDataURL();
 })();
+
+// ponytail: hand-tuned; raise if the idle sway is invisible, lower if the card swings.
+const SWAY_FORCE = 0.2;
 
 const FRONT_UV_RECT = { x: 0, y: 0, w: 0.5, h: 0.755 };
 const BACK_UV_RECT = { x: 0.5, y: 0, w: 0.5, h: 0.757 };
@@ -90,6 +87,10 @@ interface LanyardProps {
   lanyardImage?: string | null;
   quality?: 'full' | 'balanced';
   onReady?: () => void;
+  /** 0 = front faces the viewer, 1 = turned 180°. Written by the hero's scroll dive. */
+  turnRef?: React.MutableRefObject<number>;
+  /** Drawn on the card back when there is no backImage. */
+  backLines?: string[];
 }
 
 function BalancedFrameDriver({ active }: { active: boolean }) {
@@ -132,6 +133,8 @@ export default function Lanyard({
   lanyardImage = null,
   quality = 'full',
   onReady,
+  turnRef,
+  backLines,
 }: LanyardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const inViewportRef = useRef(true);
@@ -198,6 +201,8 @@ export default function Lanyard({
             lanyardImage={lanyardImage}
             quality={quality}
             onReady={onReady}
+            turnRef={turnRef}
+            backLines={backLines}
           />
         </Physics>
         <Environment blur={0.75} resolution={quality === 'balanced' ? 64 : 256}>
@@ -220,6 +225,8 @@ function Band({
   lanyardImage = null,
   quality = 'full',
   onReady,
+  turnRef,
+  backLines,
 }: {
   frontImage?: string | null;
   backImage?: string | null;
@@ -229,6 +236,8 @@ function Band({
   lanyardImage?: string | null;
   quality?: 'full' | 'balanced';
   onReady?: () => void;
+  turnRef?: React.MutableRefObject<number>;
+  backLines?: string[];
 }) {
   const bandRef = useRef<THREE.Mesh>(null!);
   const fixedRef = useRef<any>(null!);
@@ -252,7 +261,7 @@ function Band({
 
   const cardTexture = useMemo(() => {
     const baseMap = materials.base?.map;
-    if (!frontImage && !backImage) return baseMap;
+    if (!frontImage && !backImage && !backLines) return baseMap;
 
     const canvas = document.createElement('canvas');
     const sourceWidth = baseMap?.image?.width || 1024;
@@ -291,7 +300,7 @@ function Band({
         w: FRONT_UV_RECT.w * width,
         h: FRONT_UV_RECT.h * height,
       };
-      drawSkeuomorphicCard(ctx, frontTex.image, rect, imageFit, false);
+      drawSkeuomorphicCard(ctx, frontTex.image, rect, imageFit);
     }
 
     if (backImage && backTex?.image) {
@@ -301,7 +310,14 @@ function Band({
         w: BACK_UV_RECT.w * width,
         h: BACK_UV_RECT.h * height,
       };
-      drawSkeuomorphicCard(ctx, backTex.image, rect, imageFit, true);
+      drawSkeuomorphicCard(ctx, backTex.image, rect, imageFit);
+    } else if (backLines?.length) {
+      drawCardBack(ctx, {
+        x: BACK_UV_RECT.x * width,
+        y: BACK_UV_RECT.y * height,
+        w: BACK_UV_RECT.w * width,
+        h: BACK_UV_RECT.h * height,
+      }, backLines);
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -316,7 +332,7 @@ function Band({
     }
     tex.flipY = false;
     return tex;
-  }, [materials.base?.map, frontImage, frontTex?.image, backImage, backTex?.image, imageFit, quality]);
+  }, [materials.base?.map, frontImage, frontTex?.image, backImage, backTex?.image, backLines, imageFit, quality]);
 
   useEffect(() => {
     const baseMap = materials.base?.map;
@@ -351,7 +367,18 @@ function Band({
     }
   }, [hovered]);
 
-  useFrame((state) => {
+  // Page-wide cursor position, so the card can turn toward the cursor anywhere on the page.
+  const lookRef = useRef(0);
+  const swayTime = useRef(0);
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') lookRef.current = (e.clientX / window.innerWidth) * 2 - 1;
+    };
+    window.addEventListener('pointermove', onMove);
+    return () => window.removeEventListener('pointermove', onMove);
+  }, []);
+
+  useFrame((state, delta) => {
     if (dragged) {
       vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
       dir.copy(vec).sub(state.camera.position).normalize();
@@ -373,9 +400,19 @@ function Band({
         (bandRef.current.geometry as any).setPoints(curve.getPoints(quality === 'balanced' ? 16 : 32));
       }
 
+      // Idle sway on the shared breath, as if in a soft breeze.
+      swayTime.current += delta;
+      if (!dragged) {
+        cardRef.current.resetForces(true);
+        cardRef.current.addForce({ x: Math.sin((swayTime.current * 2 * Math.PI) / BREATH_SECONDS) * SWAY_FORCE, y: 0, z: 0 }, true);
+      }
+
       ang.copy(cardRef.current.angvel());
-      rot.copy(cardRef.current.rotation());
-      cardRef.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
+      rot.copy(cardRef.current.rotation()); // quaternion x/y/z
+      const look = lookRef.current * 0.35; // radians toward the cursor
+      const turn = (turnRef?.current ?? 0) * Math.PI; // the scroll dive turns the card around
+      const targetQy = Math.sin((turn + look) / 2);
+      cardRef.current.setAngvel({ x: ang.x, y: ang.y - (rot.y - targetQy) * 0.25, z: ang.z });
     }
   });
 
@@ -495,136 +532,120 @@ function drawSubImage(
   ctx.drawImage(img, sx, sy, sw, sh, rect.x, rect.y, rect.w, rect.h);
 }
 
+function cssFont(variable: string, fallback: string) {
+  const family = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  return family || fallback;
+}
+
 function drawSkeuomorphicCard(
   ctx: CanvasRenderingContext2D,
   img: any,
   rect: { x: number; y: number; w: number; h: number },
-  fit: 'cover' | 'contain',
-  isBack: boolean
+  fit: 'cover' | 'contain'
 ) {
-  // 1. Physical PVC Card Body Base with Subdued Gloss Gradient
+  // Card body: warm white PVC with a barely visible gloss.
   const cardGrad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
-  cardGrad.addColorStop(0, '#ffffff');
-  cardGrad.addColorStop(0.2, '#f8fafc');
-  cardGrad.addColorStop(0.85, '#f1f5f9');
-  cardGrad.addColorStop(1, '#e2e8f0');
+  cardGrad.addColorStop(0, '#FFFDF9');
+  cardGrad.addColorStop(1, '#F4ECE0');
   ctx.fillStyle = cardGrad;
   ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
 
-  // 2. Micro-Security Guilloché Fine Grid Texture
-  ctx.strokeStyle = 'rgba(0, 59, 92, 0.035)';
-  ctx.lineWidth = 1;
-  for (let i = rect.x; i < rect.x + rect.w; i += 8) {
-    ctx.beginPath();
-    ctx.moveTo(i, rect.y);
-    ctx.lineTo(i + 12, rect.y + rect.h);
-    ctx.stroke();
-  }
-
-  // 3. Physical Photo Dimensions
   const borderSide = 32;
   const borderTop = 76;
   const borderBottom = 92;
-
   const photoRect = {
     x: rect.x + borderSide,
     y: rect.y + borderTop,
-    w: rect.w - (borderSide * 2),
+    w: rect.w - borderSide * 2,
     h: rect.h - borderTop - borderBottom,
   };
 
-  // 4. Recessed Photo Inset Shadow (creates physical sunken plastic slot)
-  ctx.save();
-  ctx.shadowColor = 'rgba(15, 23, 42, 0.35)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 5;
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#082052';
   ctx.fillRect(photoRect.x, photoRect.y, photoRect.w, photoRect.h);
-  ctx.restore();
-
-  // 5. Draw Portrait Image
   drawSubImage(ctx, img, photoRect, fit);
 
-  // 6. Realistic Holographic Diagonal Light Reflection Sheen over Photo
-  const sheenGrad = ctx.createLinearGradient(
-    photoRect.x,
-    photoRect.y,
-    photoRect.x + photoRect.w * 0.85,
-    photoRect.y + photoRect.h * 0.85
-  );
-  sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-  sheenGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.05)');
-  sheenGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0)');
-  sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0.12)');
+  // Soft light sheen across the laminated photo
+  const sheenGrad = ctx.createLinearGradient(photoRect.x, photoRect.y, photoRect.x + photoRect.w * 0.85, photoRect.y + photoRect.h * 0.85);
+  sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+  sheenGrad.addColorStop(0.4, 'rgba(255, 255, 255, 0)');
+  sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
   ctx.fillStyle = sheenGrad;
   ctx.fillRect(photoRect.x, photoRect.y, photoRect.w, photoRect.h);
 
-  // 7. Sunken Photo Frame Inner Bevel & Specular Edge
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(8, 32, 82, 0.18)';
+  ctx.lineWidth = 2;
   ctx.strokeRect(photoRect.x, photoRect.y, photoRect.w, photoRect.h);
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(photoRect.x + 1.5, photoRect.y + 1.5, photoRect.w - 3, photoRect.h - 3);
-
-  // 8. Metallic Gold Security Microchip (Top Right Corner of Photo)
-  const chipX = photoRect.x + photoRect.w - 48;
-  const chipY = photoRect.y + 12;
-  const chipW = 36;
-  const chipH = 28;
-
-  // Chip Gold Metallic Gradient
-  const chipGrad = ctx.createLinearGradient(chipX, chipY, chipX + chipW, chipY + chipH);
-  chipGrad.addColorStop(0, '#fef08a');
-  chipGrad.addColorStop(0.3, '#eab308');
-  chipGrad.addColorStop(0.7, '#ca8a04');
-  chipGrad.addColorStop(1, '#a16207');
-  ctx.fillStyle = chipGrad;
-  ctx.fillRect(chipX, chipY, chipW, chipH);
-
-  // Chip Circuit Grid Lines
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(chipX + 3, chipY + 3, chipW - 6, chipH - 6);
-  ctx.beginPath();
-  ctx.moveTo(chipX + chipW / 2, chipY);
-  ctx.lineTo(chipX + chipW / 2, chipY + chipH);
-  ctx.moveTo(chipX, chipY + chipH / 2);
-  ctx.lineTo(chipX + chipW, chipY + chipH / 2);
-  ctx.stroke();
-
-  // 9. Card Footer Badge Printed Security Monospace Typography
-  ctx.font = 'bold 11px monospace';
-  ctx.fillStyle = '#0f172a';
+  const sans = cssFont('--font-sans', 'sans-serif');
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ARVIN F. BAÑES', photoRect.x + 4, rect.y + rect.h - 58);
+  ctx.fillStyle = '#082052';
+  ctx.font = `600 13px ${sans}`;
+  ctx.fillText('ARVIN F. BAÑES', photoRect.x + 2, rect.y + rect.h - 60);
+  ctx.font = `500 9px ${sans}`;
+  ctx.fillStyle = 'rgba(8, 32, 82, 0.62)';
+  ctx.fillText('AI-POWERED WEB & MOBILE APPS', photoRect.x + 2, rect.y + rect.h - 42);
+  ctx.fillText('ILOILO, PH', photoRect.x + 2, rect.y + rect.h - 28);
 
-  ctx.font = '9px monospace';
-  ctx.fillStyle = '#64748b';
-  ctx.fillText('DEV • ACCESS: LVL-4 // 2026', photoRect.x + 4, rect.y + rect.h - 42);
-  ctx.fillText('USA CS // PASS #8492-B', photoRect.x + 4, rect.y + rect.h - 26);
+  drawSlotAndEdge(ctx, rect, 'rgba(8, 32, 82, 0.15)');
+}
 
-  // 10. Security Micro-Barcode on the Footer Right
-  const barcodeX = photoRect.x + photoRect.w - 85;
-  const barcodeY = rect.y + rect.h - 64;
-  ctx.fillStyle = '#0f172a';
-  const barWidths = [3, 1, 4, 2, 1, 3, 2, 4, 1, 2, 3, 1, 4, 2, 1, 3, 1, 2, 4, 2];
-  let curBX = barcodeX;
-  for (const bw of barWidths) {
-    ctx.fillRect(curBX, barcodeY, bw, 42);
-    curBX += bw + 2;
+/** Navy card back with wrapped serif text in cream. */
+function drawCardBack(
+  ctx: CanvasRenderingContext2D,
+  rect: { x: number; y: number; w: number; h: number },
+  lines: string[]
+) {
+  ctx.fillStyle = '#082052';
+  ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+  const cx = rect.x + rect.w / 2;
+  const maxWidth = rect.w - 96;
+  const fontSize = Math.round(rect.w / 13);
+  ctx.font = `${fontSize}px ${cssFont('--font-serif', 'Georgia, serif')}`;
+  ctx.fillStyle = '#F8F0E5';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const wrapped: string[] = [];
+  for (const line of lines) {
+    let current = '';
+    for (const word of line.split(' ')) {
+      const next = current ? `${current} ${word}` : word;
+      if (current && ctx.measureText(next).width > maxWidth) {
+        wrapped.push(current);
+        current = word;
+      } else {
+        current = next;
+      }
+    }
+    if (current) wrapped.push(current);
   }
 
-  // 11. Top Center Lanyard Slot Punch Hole (Dark cutout hole with metallic border)
+  const lineHeight = fontSize * 1.2;
+  const top = rect.y + rect.h / 2 - ((wrapped.length - 1) * lineHeight) / 2 + 24;
+  wrapped.forEach((text, i) => ctx.fillText(text, cx, top + i * lineHeight));
+
+  // Four-point star above the text
+  const r = fontSize * 0.55;
+  const sy = top - lineHeight - r;
+  ctx.beginPath();
+  ctx.moveTo(cx, sy - r);
+  ctx.quadraticCurveTo(cx + r * 0.12, sy - r * 0.12, cx + r, sy);
+  ctx.quadraticCurveTo(cx + r * 0.12, sy + r * 0.12, cx, sy + r);
+  ctx.quadraticCurveTo(cx - r * 0.12, sy + r * 0.12, cx - r, sy);
+  ctx.quadraticCurveTo(cx - r * 0.12, sy - r * 0.12, cx, sy - r);
+  ctx.fill();
+
+  drawSlotAndEdge(ctx, rect, 'rgba(248, 240, 229, 0.25)');
+}
+
+function drawSlotAndEdge(ctx: CanvasRenderingContext2D, rect: { x: number; y: number; w: number; h: number }, edge: string) {
   const slotW = 54;
   const slotH = 12;
   const slotX = rect.x + (rect.w - slotW) / 2;
   const slotY = rect.y + 18;
-
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#05163A';
   ctx.beginPath();
   if (typeof ctx.roundRect === 'function') {
     ctx.roundRect(slotX, slotY, slotW, slotH, 6);
@@ -633,35 +654,7 @@ function drawSkeuomorphicCard(
   }
   ctx.fill();
 
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // 12. Strong Outer Perimeter Outline & Dual-Tone Bevel
-  // Solid outer dark border outline for maximum contrast and pop
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
-  ctx.lineWidth = 8;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 4;
   ctx.strokeRect(rect.x + 4, rect.y + 4, rect.w - 8, rect.h - 8);
-
-  // Inner subtle gold security pinstripe outline
-  ctx.strokeStyle = 'rgba(226, 172, 59, 0.4)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(rect.x + 10, rect.y + 10, rect.w - 20, rect.h - 20);
-
-  // 3D Chamfered Plastic Edge (Specular top-left rim, shadow bottom-right)
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(rect.x + 8, rect.y + rect.h - 8);
-  ctx.lineTo(rect.x + 8, rect.y + 8);
-  ctx.lineTo(rect.x + rect.w - 8, rect.y + 8);
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(rect.x + rect.w - 8, rect.y + 8);
-  ctx.lineTo(rect.x + rect.w - 8, rect.y + rect.h - 8);
-  ctx.lineTo(rect.x + 8, rect.y + rect.h - 8);
-  ctx.stroke();
 }

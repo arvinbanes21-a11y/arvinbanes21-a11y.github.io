@@ -17,6 +17,10 @@ interface AdaptiveLanyardProps {
   lanyardColor?: string;
   lanyardWidth?: number;
   lanyardImage?: string | null;
+  /** 0 = front faces the viewer, 1 = turned 180°. Written by the hero's scroll dive. */
+  turnRef?: React.MutableRefObject<number>;
+  /** Drawn on the card back when there is no backImage. */
+  backLines?: string[];
 }
 
 class LanyardErrorBoundary extends Component<{
@@ -64,7 +68,7 @@ function StaticLanyard({ frontImage }: Pick<AdaptiveLanyardProps, 'frontImage'>)
         />
         <div className="static-lanyard-meta">
           <strong>ARVIN F. BAÑES</strong>
-          <span>DEV ACCESS</span>
+          <span>AI-POWERED WEB &amp; MOBILE APPS</span>
         </div>
       </div>
     </div>
