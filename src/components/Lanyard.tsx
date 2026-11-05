@@ -70,6 +70,9 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
 
 // ponytail: hand-tuned; raise if the idle sway is invisible, lower if the card swings.
 const SWAY_FORCE = 0.2;
+// Yaw steering: spin speed (rad/s) per radian of error, and how fast the spin eases toward it.
+const TURN_RATE = 3;
+const TURN_EASE = 6;
 
 const FRONT_UV_RECT = { x: 0, y: 0, w: 0.5, h: 0.755 };
 const BACK_UV_RECT = { x: 0.5, y: 0, w: 0.5, h: 0.757 };
@@ -359,6 +362,19 @@ function Band({
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1.35]);
   useSphericalJoint(j3, cardRef, [[0, 0, 0], [0, 2.25, 0]]);
 
+  // A release anywhere ends the drag: the card's own pointerup only fires while the
+  // pointer is still over it, and a missed one leaves the card held and unable to turn.
+  useEffect(() => {
+    if (!dragged) return;
+    const release = () => setDragged(false);
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
+    return () => {
+      removeEventListener('pointerup', release);
+      removeEventListener('pointercancel', release);
+    };
+  }, [dragged]);
+
   useEffect(() => {
     if (hovered) {
       document.body.style.cursor = 'grab';
@@ -406,15 +422,18 @@ function Band({
         cardRef.current.addForce({ x: Math.sin((swayTime.current * 2 * Math.PI) / BREATH_SECONDS) * SWAY_FORCE, y: 0, z: 0 }, true);
       }
 
-      // Spring the card's yaw toward a target: a little toward the cursor, plus a half
+      // Steer the card's yaw toward a target: a little toward the cursor, plus a half
       // turn as the scroll dive progresses. The error is wrapped to ±π so 180° is stable.
+      // The spin eases toward a speed set by the error, timed by delta, so it settles the
+      // same way at 30, 60 or 120 fps; wakeUp keeps a resting card from ignoring it.
       ang.copy(cardRef.current.angvel());
       const q = cardRef.current.rotation();
       const yaw = 2 * Math.atan2(q.y, q.w);
       const look = lookRef.current * 0.35;
       const turn = (turnRef?.current ?? 0) * Math.PI;
       const error = Math.atan2(Math.sin(yaw - turn - look), Math.cos(yaw - turn - look));
-      cardRef.current.setAngvel({ x: ang.x, y: ang.y - error * 0.125, z: ang.z });
+      const spin = ang.y + (-error * TURN_RATE - ang.y) * (1 - Math.exp(-delta * TURN_EASE));
+      cardRef.current.setAngvel({ x: ang.x, y: spin, z: ang.z }, true);
     }
   });
 
