@@ -357,7 +357,8 @@ function Band({
   const [dragged, setDragged] = useState<THREE.Vector3 | false>(false);
   const [hovered, setHovered] = useState(false);
 
-  useRopeJoint(fixedRef, j1, [[0, 0, 0], [0, 0, 0], 5.85]);
+  // The top length sets where the card comes to rest: its top edge level with the hero name.
+  useRopeJoint(fixedRef, j1, [[0, 0, 0], [0, 0, 0], 5.05]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1.35]);
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1.35]);
   useSphericalJoint(j3, cardRef, [[0, 0, 0], [0, 2.25, 0]]);
