@@ -1,5 +1,4 @@
 import ScrollReveal from '@/components/ScrollReveal';
-import Star from '@/components/Star';
 import { profile, skillCategories } from '@/content/site';
 
 export default function About() {
@@ -25,8 +24,7 @@ export default function About() {
           <h3 className="mt-20 font-display uppercase text-3xl">What I can build for you</h3>
           <ul className="mt-6 border-b border-navy/15">
             {profile.services.map((service) => (
-              <li key={service} className="flex items-baseline gap-3 border-t border-navy/15 py-4 text-lg">
-                <Star className="shrink-0" />
+              <li key={service} className="border-t border-navy/15 py-4 text-lg">
                 {service}
               </li>
             ))}

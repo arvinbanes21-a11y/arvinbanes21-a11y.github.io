@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import Star from '@/components/Star';
 import { useMagnet } from '@/hooks/useMagnet';
 import { setNavTone, type Tone } from '@/lib/navTone';
 import { profile } from '@/content/site';
@@ -57,7 +56,7 @@ export default function Nav() {
     <header className="site-nav fixed inset-x-0 top-0 z-50">
       <nav className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 md:px-10" aria-label="Main">
         <a href="/#top" className="font-display uppercase text-2xl leading-none">
-          Arvin<Star className="ml-1 align-super" />
+          Arvin
         </a>
         <div className="flex items-center gap-6 text-sm font-medium md:gap-8">
           <NavLink href="/#work" label="Work" />

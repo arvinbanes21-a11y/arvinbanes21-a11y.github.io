@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Star from '@/components/Star';
 import { profile, projects, getProject, getNextProject } from '@/content/site';
 
 // Static export (GitHub Pages) needs every project page pre-built; anything else is the 404 page.
@@ -97,7 +96,6 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <span className="text-sm text-cream/60">Next project</span>
           <span className="work-title mt-3 block font-display uppercase text-[clamp(36px,6vw,80px)] leading-none">
             {next.title}
-            <Star twinkle className="ml-3 align-top" />
           </span>
         </a>
       </section>

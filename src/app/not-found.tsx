@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Star from '@/components/Star';
 import { profile } from '@/content/site';
 
 export const metadata: Metadata = { title: `Page not found | ${profile.name}` };
@@ -12,7 +11,6 @@ export default function NotFound() {
         <div className="mx-auto w-full max-w-[1200px] px-4 md:px-10">
           <h1 className="font-display uppercase text-[clamp(44px,7vw,96px)] leading-[0.98] tracking-[-0.02em]">
             Page not found
-            <Star twinkle className="ml-3 align-top" />
           </h1>
           <p className="mt-6 max-w-[40ch] text-xl text-navy/75">
             This link may be from my old site. Everything now lives on one page.

@@ -59,7 +59,7 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
   ctx.fillStyle = '#F8F0E5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const textString = 'ARVIN F. BAÑES   \u2726   ';
+  const textString = 'ARVIN F. BAÑES   ·   ';
   const patternWidth = 340;
   for (let x = patternWidth / 2; x < 1024 + patternWidth; x += patternWidth) {
     ctx.fillText(textString, x, 33);
@@ -646,17 +646,6 @@ function drawCardBack(
   const lineHeight = fontSize * 1.2;
   const top = rect.y + rect.h / 2 - ((wrapped.length - 1) * lineHeight) / 2 + 24;
   wrapped.forEach((text, i) => ctx.fillText(text, cx, top + i * lineHeight));
-
-  // Four-point star above the text
-  const r = fontSize * 0.55;
-  const sy = top - lineHeight - r;
-  ctx.beginPath();
-  ctx.moveTo(cx, sy - r);
-  ctx.quadraticCurveTo(cx + r * 0.12, sy - r * 0.12, cx + r, sy);
-  ctx.quadraticCurveTo(cx + r * 0.12, sy + r * 0.12, cx, sy + r);
-  ctx.quadraticCurveTo(cx - r * 0.12, sy + r * 0.12, cx - r, sy);
-  ctx.quadraticCurveTo(cx - r * 0.12, sy - r * 0.12, cx, sy - r);
-  ctx.fill();
 
   drawSlotAndEdge(ctx, rect, 'rgba(248, 240, 229, 0.25)');
 }

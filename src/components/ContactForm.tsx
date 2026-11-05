@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Star from '@/components/Star';
 import { useMagnet } from '@/hooks/useMagnet';
 import { profile } from '@/content/site';
 
@@ -88,12 +87,7 @@ export default function ContactForm() {
       <div className="mx-auto grid w-full max-w-[1200px] gap-16 px-4 md:grid-cols-2 md:px-10">
         <div>
           <h2 className="breathe-scale font-display uppercase text-[clamp(52px,7vw,100px)] leading-[1.02] tracking-[-0.02em]">
-            Let’s build{' '}
-            {/* The star wraps with the last word, never alone on its own line. */}
-            <span className="whitespace-nowrap">
-              something.
-              <Star twinkle className="ml-2 align-top" />
-            </span>
+            Let’s build something.
           </h2>
           <p className="mt-8 max-w-[40ch] text-lg text-cream/75">
             A product, a role, or an idea you want to test. Tell me what you have in mind.
