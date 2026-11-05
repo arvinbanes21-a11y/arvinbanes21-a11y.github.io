@@ -36,7 +36,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <a href="/#work" className="nav-link text-sm font-medium">
             ← All work
           </a>
-          <h1 className="mt-10 max-w-[18ch] font-serif text-[clamp(44px,7vw,96px)] leading-[0.98] tracking-[-0.02em]">
+          <h1 className="mt-10 max-w-[18ch] font-display uppercase text-[clamp(44px,7vw,96px)] leading-[0.98] tracking-[-0.02em]">
             {project.title}
           </h1>
           <p className="mt-6 max-w-[40ch] text-xl text-navy/75">{project.outcome}</p>
@@ -57,7 +57,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <div className="mt-20 space-y-14">
             {story.map(([label, text]) => (
               <div key={label} className="grid gap-3 md:grid-cols-[240px_minmax(0,1fr)] md:gap-12">
-                <h2 className="font-serif text-3xl">{label}</h2>
+                <h2 className="font-display uppercase text-3xl">{label}</h2>
                 <p className="max-w-[60ch] text-lg text-navy/80">{text}</p>
               </div>
             ))}
@@ -95,7 +95,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
       <section data-tone="navy" className="bg-navy py-24 text-cream">
         <a href={`/work/${next.slug}/`} className="work-row mx-auto block max-w-[1200px] px-4 md:px-10">
           <span className="text-sm text-cream/60">Next project</span>
-          <span className="work-title mt-3 block font-serif text-[clamp(36px,6vw,80px)] leading-none">
+          <span className="work-title mt-3 block font-display uppercase text-[clamp(36px,6vw,80px)] leading-none">
             {next.title}
             <Star twinkle className="ml-3 align-top" />
           </span>

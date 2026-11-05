@@ -56,7 +56,7 @@ export default function Nav() {
   return (
     <header className="site-nav fixed inset-x-0 top-0 z-50">
       <nav className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 md:px-10" aria-label="Main">
-        <a href="/#top" className="font-serif text-2xl leading-none">
+        <a href="/#top" className="font-display uppercase text-2xl leading-none">
           Arvin<Star className="ml-1 align-super" />
         </a>
         <div className="flex items-center gap-6 text-sm font-medium md:gap-8">

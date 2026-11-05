@@ -611,7 +611,7 @@ function drawSkeuomorphicCard(
   drawSlotAndEdge(ctx, rect, 'rgba(8, 32, 82, 0.15)');
 }
 
-/** Navy card back with wrapped serif text in cream. */
+/** Navy card back with wrapped display text in cream. */
 function drawCardBack(
   ctx: CanvasRenderingContext2D,
   rect: { x: number; y: number; w: number; h: number },
@@ -623,7 +623,7 @@ function drawCardBack(
   const cx = rect.x + rect.w / 2;
   const maxWidth = rect.w - 96;
   const fontSize = Math.round(rect.w / 13);
-  ctx.font = `${fontSize}px ${cssFont('--font-serif', 'Georgia, serif')}`;
+  ctx.font = `${fontSize}px ${cssFont('--font-display', 'Impact, sans-serif')}`;
   ctx.fillStyle = '#F8F0E5';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

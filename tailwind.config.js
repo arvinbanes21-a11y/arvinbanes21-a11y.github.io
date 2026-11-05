@@ -10,7 +10,8 @@ module.exports = {
         navy: "#082052",
       },
       fontFamily: {
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Impact", "sans-serif"],
+        script: ["var(--font-script)", "cursive"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: {

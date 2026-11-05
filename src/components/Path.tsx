@@ -27,7 +27,7 @@ export default function Path() {
   return (
     <section data-tone="cream" className="pb-48 pt-24">
       <div className="mx-auto max-w-[1200px] px-4 md:px-10">
-        <h2 className="font-serif text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em]">Path</h2>
+        <h2 className="font-display uppercase text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em]">Path</h2>
 
         <div ref={railRef} className="relative mt-16">
           <span ref={lineRef} aria-hidden className="absolute bottom-2 left-[4px] top-2 w-px origin-top bg-navy" />
@@ -43,7 +43,7 @@ export default function Path() {
                   {item.now && <span className="ml-2 font-semibold text-navy">Now</span>}
                 </p>
                 <div>
-                  <h3 className="font-serif text-[clamp(24px,2.6vw,32px)] leading-tight">{item.role}</h3>
+                  <h3 className="font-display uppercase text-[clamp(24px,2.6vw,32px)] leading-tight">{item.role}</h3>
                   <p className="mt-1 text-sm font-semibold">{item.org}</p>
                   <p className="mt-3 max-w-[60ch] text-navy/75">{item.description}</p>
                 </div>
@@ -52,7 +52,7 @@ export default function Path() {
           </ol>
         </div>
 
-        <h3 className="mt-28 font-serif text-3xl">Certifications</h3>
+        <h3 className="mt-28 font-display uppercase text-3xl">Certifications</h3>
         <ul className="mt-6 grid border-b border-navy/15 sm:grid-cols-2 sm:gap-x-12">
           {certs.map((cert) => (
             <li key={cert.title} className="border-t border-navy/15 py-5">

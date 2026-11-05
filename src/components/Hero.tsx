@@ -12,6 +12,8 @@ import { profile } from '@/content/site';
 // Stable reference: the card texture is rebuilt whenever this array changes identity.
 const CARD_BACK = [profile.currently];
 const PANEL_ROTATE = -35;
+const firstNames = profile.name.split(' ').slice(0, -1).join(' ');
+const lastName = profile.name.split(' ').at(-1);
 
 const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
 
@@ -20,9 +22,16 @@ const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
 function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement> }) {
   return (
     <>
-      <h1 className="breathe-scale font-serif text-[clamp(56px,8vw,112px)] leading-[0.95] tracking-[-0.02em]">
-        {profile.name}
-        <Star twinkle className="ml-2 align-top" />
+      <span aria-hidden className="-mb-[0.12em] ml-[0.1em] block font-script text-[clamp(44px,6vw,80px)] leading-none opacity-60">
+        Portfolio
+      </span>
+      <h1 className="breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
+        {firstNames}{' '}
+        {/* The star wraps with the last word, never alone on its own line. */}
+        <span className="whitespace-nowrap">
+          {lastName}
+          <Star twinkle className="ml-2 align-top" />
+        </span>
       </h1>
       <p className="mt-7 max-w-[30ch] text-lg md:text-xl">{profile.headline}</p>
       <div className="mt-10 flex items-center gap-8">
