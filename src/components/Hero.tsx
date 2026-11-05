@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type Ref } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AdaptiveLanyard from '@/components/AdaptiveLanyard';
@@ -11,11 +11,45 @@ import { profile } from '@/content/site';
 
 // Stable reference: the card texture is rebuilt whenever this array changes identity.
 const CARD_BACK = [profile.currently];
+const PANEL_ROTATE = -35;
+
+const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
+
+// The hero words, drawn twice: navy under the dive panel, and a cream copy above it clipped to
+// the panel's shape, so the words change colour as the edge sweeps across instead of vanishing.
+function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement> }) {
+  return (
+    <>
+      <h1 className="breathe-scale font-serif text-[clamp(56px,8vw,112px)] leading-[0.95] tracking-[-0.02em]">
+        {profile.name}
+        <Star twinkle className="ml-2 align-top" />
+      </h1>
+      <p className="mt-7 max-w-[30ch] text-lg md:text-xl">{profile.headline}</p>
+      <div className="mt-10 flex items-center gap-8">
+        {inverse ? (
+          <>
+            <span className={`${buttonClass} bg-cream text-navy`}>Contact</span>
+            <span className="link-underline text-sm font-semibold">Résumé</span>
+          </>
+        ) : (
+          <>
+            <a ref={contactRef} href="#contact" className={`press ${buttonClass} bg-navy text-cream focus-visible:outline-navy`}>
+              Contact
+            </a>
+            <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-sm font-semibold">
+              Résumé
+            </a>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
   const turnRef = useRef(0);
   const contactRef = useMagnet<HTMLAnchorElement>();
 
@@ -33,9 +67,23 @@ export default function Hero() {
         .transformPoint(new DOMPoint(innerWidth / 2 - box.left - panel.offsetLeft - half, 32 - box.top - panel.offsetTop - half));
       return Math.abs(local.x) <= half && Math.abs(local.y) <= half;
     };
+    // Clip the cream copy to the panel: its four corners, from its centre, size and fixed rotation.
+    const clipCopy = () => {
+      const panel = panelRef.current!.getBoundingClientRect();
+      const copy = copyRef.current!.getBoundingClientRect();
+      const half = panelRef.current!.offsetWidth / 2;
+      const cx = panel.left + panel.width / 2 - copy.left;
+      const cy = panel.top + panel.height / 2 - copy.top;
+      const angle = (PANEL_ROTATE * Math.PI) / 180;
+      const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(
+        ([u, v]) => `${cx + half * (u * cos - v * sin)}px ${cy + half * (u * sin + v * cos)}px`
+      );
+      copyRef.current!.style.clipPath = `polygon(${corners.join(',')})`;
+    };
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.set(panelRef.current, { xPercent: -50, yPercent: -50, rotate: -35, x: '-150vmax', y: '200vmax', visibility: 'visible' });
+      gsap.set(panelRef.current, { xPercent: -50, yPercent: -50, rotate: PANEL_ROTATE, x: '-150vmax', y: '200vmax', visibility: 'visible' });
       const tl = gsap.timeline({
         scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 },
         // On the timeline, not the trigger: this runs every scrub frame, so the turn and
@@ -43,6 +91,7 @@ export default function Hero() {
         onUpdate: () => {
           const progress = tl.progress();
           turnRef.current = gsap.utils.clamp(0, 1, (progress - 0.2) / 0.6);
+          clipCopy();
           // What the nav's section observer reads for the hero when scrolling back into it.
           sectionRef.current!.dataset.tone = progress >= 1 ? 'navy' : 'cream';
           // Refreshes re-render the timeline against a temporarily reverted layout, and once the
@@ -53,9 +102,9 @@ export default function Hero() {
           setNavTone(panelUnderNav(box) ? 'navy' : 'cream');
         },
       });
-      tl
-        .to(panelRef.current, { x: 0, y: 0, ease: 'none' }, 0)
-        .to(textRef.current, { opacity: 0, y: -40, ease: 'none', duration: 0.4 }, 0.3);
+      tl.to(panelRef.current, { x: 0, y: 0, ease: 'none' }, 0);
+      // A refresh can move things without a timeline update; re-clip once it settles.
+      ScrollTrigger.addEventListener('refresh', clipCopy);
       // The pin adds a screen of scroll above every later section, so a deep link like /#work
       // that the browser already jumped to lands one screen short. Build the pin now, then re-jump.
       const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -63,6 +112,10 @@ export default function Hero() {
         ScrollTrigger.refresh();
         target.scrollIntoView();
       }
+      return () => {
+        ScrollTrigger.removeEventListener('refresh', clipCopy);
+        copyRef.current!.style.clipPath = '';
+      };
     });
     return () => mm.revert();
   }, []);
@@ -74,25 +127,17 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
       />
-      {/* No z-index here: the text stays under the sweeping panel, the card above it. */}
+      {/* No z-index on the grid or the text wrapper: the navy text stays under the sweeping panel,
+          the cream copy and the card above it. */}
       <div className="mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 items-center gap-6 px-4 pt-24 md:grid-cols-[1.15fr_0.85fr] md:px-10 md:pt-0">
-        <div ref={textRef}>
-          <h1 className="breathe-scale font-serif text-[clamp(56px,9vw,128px)] leading-[0.95] tracking-[-0.02em]">
-            {profile.name}
-            <Star twinkle className="ml-2 align-top" />
-          </h1>
-          <p className="mt-7 max-w-[30ch] text-lg md:text-xl">{profile.headline}</p>
-          <div className="mt-10 flex items-center gap-8">
-            <a
-              ref={contactRef}
-              href="#contact"
-              className="press inline-block rounded bg-navy px-7 py-3.5 text-sm font-semibold text-cream focus-visible:outline-navy"
-            >
-              Contact
-            </a>
-            <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-sm font-semibold">
-              Résumé
-            </a>
+        <div className="relative">
+          <HeroText contactRef={contactRef} />
+          <div
+            ref={copyRef}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-[2] text-cream [clip-path:inset(50%)]"
+          >
+            <HeroText inverse />
           </div>
         </div>
         <div className="relative z-[3] h-[62vh] md:h-[100dvh]">
