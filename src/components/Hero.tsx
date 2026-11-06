@@ -199,17 +199,17 @@ export default function Hero() {
         if (url) URL.revokeObjectURL(url);
       };
     });
-    // The name changes form for a beat every 3s: a slice glitch cuts both copies to ゴッドスピード
+    // The name changes form for a beat every 6s: a slice glitch cuts both copies to ゴッドスピード
     // and back. It starts once the opener has handed over, and only runs while the hero is on
     // screen and the page is visible.
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const names = Array.from(sectionRef.current!.querySelectorAll<HTMLElement>('.hero-name'));
       const frame = (clip: string, shift: string) => () => names.forEach((n) => Object.assign(n.style, { clipPath: clip, translate: shift }));
       const alias = (on: boolean) => () => names.forEach((n) => n.toggleAttribute('data-alias-on', on));
-      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.74 });
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 4.46 });
       [
         [0.02, true],
-        [1.14, false],
+        [1.42, false],
       ].forEach(([at, on]) => {
         const t = at as number;
         tl.call(frame('inset(0 0 55% 0)', '-10px 0'), [], t)
