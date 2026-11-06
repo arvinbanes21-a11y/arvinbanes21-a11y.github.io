@@ -22,7 +22,20 @@ function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactR
       <h1 className="breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
         {profile.name}
       </h1>
-      <p className="mt-7 max-w-[30ch] text-lg md:text-xl">{profile.headline}</p>
+      {/* Arvin signing, from a screen recording with the background keyed out: it writes itself
+          in once as the page loads. Both copies use the same file, so they share its animation;
+          the cream copy recolours the navy ink with a filter. Reduced motion gets the still. */}
+      <picture className="relative -mt-[clamp(8px,1.4vw,20px)] ml-[clamp(48px,9vw,150px)] block w-[clamp(220px,30vw,420px)]">
+        <source media="(prefers-reduced-motion: reduce)" srcSet="/signature-still.png" />
+        <img
+          src="/signature.png"
+          alt=""
+          width={720}
+          height={300}
+          className={`block h-auto w-full ${inverse ? '[filter:invert(1)_saturate(0.3)_brightness(1.07)]' : ''}`}
+        />
+      </picture>
+      <p className="mt-4 max-w-[30ch] text-lg md:text-xl">{profile.headline}</p>
       <div className="mt-10 flex items-center gap-8">
         {inverse ? (
           <>
