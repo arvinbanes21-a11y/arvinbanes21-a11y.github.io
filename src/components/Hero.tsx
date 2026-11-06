@@ -27,16 +27,16 @@ function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactR
         {profile.name}
       </h1>
       {/* Arvin signing, from a screen recording with the background keyed out: it writes itself
-          in once as the page loads, tucked into the name, then fades and gives its space back
-          (see the hero effect). Both copies use the same file, so they share its animation; the
-          cream copy recolours the navy ink with a filter. Reduced motion skips it entirely. */}
+          in once when the hero is on screen, tucked into the name, then fades and gives its space
+          back. The hero effect sets the source, so it never plays unseen. Both copies get the same
+          one and share its animation; the cream copy recolours the navy ink with a filter.
+          Reduced motion skips it entirely. */}
       <picture className="signature relative -mt-[clamp(26px,4.4vw,62px)] ml-[clamp(48px,9vw,150px)] block w-[clamp(220px,30vw,420px)] motion-reduce:hidden">
         <img
-          src="/signature.png"
           alt=""
           width={720}
           height={300}
-          className={`block h-auto w-full ${inverse ? '[filter:invert(1)_saturate(0.3)_brightness(1.07)]' : ''}`}
+          className={`block aspect-[720/300] h-auto w-full [&:not([src])]:invisible ${inverse ? '[filter:invert(1)_saturate(0.3)_brightness(1.07)]' : ''}`}
         />
       </picture>
       <p className="mt-4 max-w-[30ch] text-lg motion-reduce:mt-7 md:text-xl">{profile.headline}</p>
@@ -132,28 +132,51 @@ export default function Hero() {
         copyRef.current!.style.clipPath = '';
       };
     });
-    // The signature is an entrance: once it has written itself in and stayed a moment, it fades,
-    // then its space closes so the hero settles exactly as it is without it (the headline's gap
-    // ends at the same 28px as mt-7). It starts writing when its file arrives, which may be
-    // before this runs, so the wait counts from the file's load time.
+    // The signature is an entrance: it writes itself in, stays a moment, fades, then its space
+    // closes so the hero settles exactly as it is without it (the headline's gap ends at the same
+    // 28px as mt-7). The image only gets its source here, as a fresh blob URL each time: a
+    // play-once image the browser already played (a reload, coming back from a case study)
+    // would otherwise sit on its last frame. And it waits for the page to be on screen, so it
+    // never writes itself in, or fades, in a background tab.
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const pictures = sectionRef.current!.querySelectorAll('.signature');
-      const img = pictures[0].querySelector('img')!;
+      const imgs = sectionRef.current!.querySelectorAll<HTMLImageElement>('.signature img');
+      const settle = { height: 0, marginTop: 12 };
       let exit: gsap.core.Timeline | undefined;
-      const vanish = () => {
-        const entry = performance.getEntriesByName(img.currentSrc)[0] as PerformanceResourceTiming | undefined;
-        const loadedAt = entry?.responseEnd ?? performance.now();
-        const left = SIGNATURE_WRITES + SIGNATURE_STAYS - (performance.now() - loadedAt) / 1000;
-        exit = gsap
-          .timeline({ delay: Math.max(0, left), onComplete: () => ScrollTrigger.refresh() })
-          .to(pictures, { autoAlpha: 0, duration: 0.5, ease: 'power1.inOut' })
-          .to(pictures, { height: 0, marginTop: 12, duration: 0.6, ease: 'power2.inOut' });
+      let url = '';
+      let cancelled = false;
+      const play = () => {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', play);
+        imgs[0].addEventListener(
+          'load',
+          () => {
+            exit = gsap
+              .timeline({ delay: SIGNATURE_WRITES + SIGNATURE_STAYS, onComplete: () => ScrollTrigger.refresh() })
+              .to(pictures, { autoAlpha: 0, duration: 0.5, ease: 'power1.inOut' })
+              .to(pictures, { ...settle, duration: 0.6, ease: 'power2.inOut' });
+          },
+          { once: true }
+        );
+        imgs.forEach((img) => (img.src = url));
       };
-      if (img.complete) vanish();
-      else img.addEventListener('load', vanish, { once: true });
+      fetch('/signature.png')
+        .then((response) => response.blob())
+        .then((blob) => {
+          if (cancelled) return;
+          url = URL.createObjectURL(blob);
+          document.addEventListener('visibilitychange', play);
+          play();
+        })
+        // No signature to show: give its space back straight away.
+        .catch(() => gsap.set(pictures, settle));
       return () => {
-        img.removeEventListener('load', vanish);
+        cancelled = true;
+        document.removeEventListener('visibilitychange', play);
         exit?.revert();
+        gsap.set(pictures, { clearProps: 'height,marginTop' });
+        imgs.forEach((img) => img.removeAttribute('src'));
+        if (url) URL.revokeObjectURL(url);
       };
     });
     return () => mm.revert();
