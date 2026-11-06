@@ -13,6 +13,10 @@ const CARD_BACK = [profile.currently];
 const PANEL_ROTATE = -35;
 
 const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
+// The signature recording: how long it takes to write (123 frames at 30 fps), and how long the
+// finished signature stays before fading.
+const SIGNATURE_WRITES = 4.1;
+const SIGNATURE_STAYS = 1;
 
 // The hero words, drawn twice: navy under the dive panel, and a cream copy above it clipped to
 // the panel's shape, so the words change colour as the edge sweeps across instead of vanishing.
@@ -23,10 +27,10 @@ function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactR
         {profile.name}
       </h1>
       {/* Arvin signing, from a screen recording with the background keyed out: it writes itself
-          in once as the page loads. Both copies use the same file, so they share its animation;
-          the cream copy recolours the navy ink with a filter. Reduced motion gets the still. */}
-      <picture className="relative -mt-[clamp(8px,1.4vw,20px)] ml-[clamp(48px,9vw,150px)] block w-[clamp(220px,30vw,420px)]">
-        <source media="(prefers-reduced-motion: reduce)" srcSet="/signature-still.png" />
+          in once as the page loads, tucked into the name, then fades and gives its space back
+          (see the hero effect). Both copies use the same file, so they share its animation; the
+          cream copy recolours the navy ink with a filter. Reduced motion skips it entirely. */}
+      <picture className="signature relative -mt-[clamp(26px,4.4vw,62px)] ml-[clamp(48px,9vw,150px)] block w-[clamp(220px,30vw,420px)] motion-reduce:hidden">
         <img
           src="/signature.png"
           alt=""
@@ -35,7 +39,7 @@ function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactR
           className={`block h-auto w-full ${inverse ? '[filter:invert(1)_saturate(0.3)_brightness(1.07)]' : ''}`}
         />
       </picture>
-      <p className="mt-4 max-w-[30ch] text-lg md:text-xl">{profile.headline}</p>
+      <p className="mt-4 max-w-[30ch] text-lg motion-reduce:mt-7 md:text-xl">{profile.headline}</p>
       <div className="mt-10 flex items-center gap-8">
         {inverse ? (
           <>
@@ -126,6 +130,30 @@ export default function Hero() {
       return () => {
         ScrollTrigger.removeEventListener('refresh', clipCopy);
         copyRef.current!.style.clipPath = '';
+      };
+    });
+    // The signature is an entrance: once it has written itself in and stayed a moment, it fades,
+    // then its space closes so the hero settles exactly as it is without it (the headline's gap
+    // ends at the same 28px as mt-7). It starts writing when its file arrives, which may be
+    // before this runs, so the wait counts from the file's load time.
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const pictures = sectionRef.current!.querySelectorAll('.signature');
+      const img = pictures[0].querySelector('img')!;
+      let exit: gsap.core.Timeline | undefined;
+      const vanish = () => {
+        const entry = performance.getEntriesByName(img.currentSrc)[0] as PerformanceResourceTiming | undefined;
+        const loadedAt = entry?.responseEnd ?? performance.now();
+        const left = SIGNATURE_WRITES + SIGNATURE_STAYS - (performance.now() - loadedAt) / 1000;
+        exit = gsap
+          .timeline({ delay: Math.max(0, left), onComplete: () => ScrollTrigger.refresh() })
+          .to(pictures, { autoAlpha: 0, duration: 0.5, ease: 'power1.inOut' })
+          .to(pictures, { height: 0, marginTop: 12, duration: 0.6, ease: 'power2.inOut' });
+      };
+      if (img.complete) vanish();
+      else img.addEventListener('load', vanish, { once: true });
+      return () => {
+        img.removeEventListener('load', vanish);
+        exit?.revert();
       };
     });
     return () => mm.revert();
