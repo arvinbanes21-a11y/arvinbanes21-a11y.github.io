@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, type Ref } from 'react';
+import { useCallback, useEffect, useRef, type Ref } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AdaptiveLanyard from '@/components/AdaptiveLanyard';
+import Splash from '@/components/Splash';
 import { useMagnet } from '@/hooks/useMagnet';
 import { setNavTone } from '@/lib/navTone';
+import { flicker } from '@/lib/intro';
 import { profile } from '@/content/site';
 
 // Stable reference: the card texture is rebuilt whenever this array changes identity.
@@ -20,10 +22,12 @@ const SIGNATURE_STAYS = 1;
 
 // The hero words, drawn twice: navy under the dive panel, and a cream copy above it clipped to
 // the panel's shape, so the words change colour as the edge sweeps across instead of vanishing.
-function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement> }) {
+// While the opener plays they wait hidden (data-splash-hide): the opener hands the name over, and
+// the rest flickers on (data-splash-follow).
+function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement>; nameRef?: Ref<HTMLHeadingElement> }) {
   return (
     <>
-      <h1 className="breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
+      <h1 ref={nameRef} data-splash-hide className="breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
         {profile.name}
       </h1>
       {/* Arvin signing, from a screen recording with the background keyed out: it writes itself
@@ -39,8 +43,8 @@ function HeroText({ inverse = false, contactRef }: { inverse?: boolean; contactR
           className={`block aspect-[720/300] h-auto w-full [&:not([src])]:invisible ${inverse ? '[filter:invert(1)_saturate(0.3)_brightness(1.07)]' : ''}`}
         />
       </picture>
-      <p className="mt-4 max-w-[30ch] text-lg motion-reduce:mt-7 md:text-xl">{profile.headline}</p>
-      <div className="mt-10 flex items-center gap-8">
+      <p data-splash-hide data-splash-follow className="mt-4 max-w-[30ch] text-lg motion-reduce:mt-7 md:text-xl">{profile.headline}</p>
+      <div data-splash-hide data-splash-follow className="mt-10 flex items-center gap-8">
         {inverse ? (
           <>
             <span className={`${buttonClass} bg-cream text-navy`}>Contact</span>
@@ -67,6 +71,18 @@ export default function Hero() {
   const copyRef = useRef<HTMLDivElement>(null);
   const turnRef = useRef(0);
   const contactRef = useMagnet<HTMLAnchorElement>();
+  const nameRef = useRef<HTMLHeadingElement>(null);
+
+  // The opener has landed the name: the headline and buttons flicker on (both copies in step),
+  // and the signature may start writing.
+  const onSplashDone = useCallback(() => {
+    const tl = gsap.timeline();
+    const items = Array.from(sectionRef.current!.querySelectorAll('[data-splash-follow]'));
+    flicker(tl, items.slice(0, items.length / 2), 0.05);
+    flicker(tl, items.slice(items.length / 2), 0.05);
+    tl.set(items, { clearProps: 'opacity' });
+    dispatchEvent(new Event('splashdone'));
+  }, []);
 
   // The dive: pin the hero for one screen while a diagonal navy edge sweeps across
   // the cream (the palette board) and the ID card turns to show its back.
@@ -146,8 +162,10 @@ export default function Hero() {
       let url = '';
       let cancelled = false;
       const play = () => {
-        if (document.hidden) return;
+        // Not while the page is in the background, nor before the opener has handed over.
+        if (document.hidden || document.documentElement.classList.contains('splash')) return;
         document.removeEventListener('visibilitychange', play);
+        removeEventListener('splashdone', play);
         imgs[0].addEventListener(
           'load',
           () => {
@@ -166,6 +184,7 @@ export default function Hero() {
           if (cancelled) return;
           url = URL.createObjectURL(blob);
           document.addEventListener('visibilitychange', play);
+          addEventListener('splashdone', play);
           play();
         })
         // No signature to show: give its space back straight away.
@@ -173,6 +192,7 @@ export default function Hero() {
       return () => {
         cancelled = true;
         document.removeEventListener('visibilitychange', play);
+        removeEventListener('splashdone', play);
         exit?.revert();
         gsap.set(pictures, { clearProps: 'height,marginTop' });
         imgs.forEach((img) => img.removeAttribute('src'));
@@ -183,29 +203,32 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100dvh] overflow-clip">
-      <div
-        ref={panelRef}
-        aria-hidden
-        className="pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
-      />
-      {/* No z-index on the grid or the text wrapper: the navy text stays under the sweeping panel,
-          the cream copy and the card above it. */}
-      <div className="mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 items-center gap-6 px-4 pt-24 md:grid-cols-[1.15fr_0.85fr] md:px-10 md:pt-0">
-        <div className="relative">
-          <HeroText contactRef={contactRef} />
-          <div
-            ref={copyRef}
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-[2] text-cream [clip-path:inset(50%)]"
-          >
-            <HeroText inverse />
+    <>
+      <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100dvh] overflow-clip">
+        <div
+          ref={panelRef}
+          aria-hidden
+          className="pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
+        />
+        {/* No z-index on the grid or the text wrapper: the navy text stays under the sweeping panel,
+            the cream copy and the card above it. */}
+        <div className="mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 items-center gap-6 px-4 pt-24 md:grid-cols-[1.15fr_0.85fr] md:px-10 md:pt-0">
+          <div className="relative">
+            <HeroText contactRef={contactRef} nameRef={nameRef} />
+            <div
+              ref={copyRef}
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-[2] text-cream [clip-path:inset(50%)]"
+            >
+              <HeroText inverse />
+            </div>
+          </div>
+          <div className="relative z-[3] h-[62vh] md:h-[100dvh]">
+            <AdaptiveLanyard frontImage={profile.portraitUrl} backLines={CARD_BACK} turnRef={turnRef} />
           </div>
         </div>
-        <div className="relative z-[3] h-[62vh] md:h-[100dvh]">
-          <AdaptiveLanyard frontImage={profile.portraitUrl} backLines={CARD_BACK} turnRef={turnRef} />
-        </div>
-      </div>
-    </section>
+      </section>
+      <Splash target={nameRef} onDone={onSplashDone} />
+    </>
   );
 }

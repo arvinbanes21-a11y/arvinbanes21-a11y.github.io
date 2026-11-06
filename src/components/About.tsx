@@ -5,7 +5,7 @@ export default function About() {
   return (
     <section id="about" data-tone="cream" className="pb-24 pt-40">
       <div className="mx-auto grid max-w-[1200px] gap-12 px-4 md:grid-cols-[0.8fr_1.2fr] md:px-10">
-        <h2 className="self-start font-display uppercase text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em] md:sticky md:top-28">About</h2>
+        <h2 data-intro="view" className="self-start font-display uppercase text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em] md:sticky md:top-28">About</h2>
         <div>
           {profile.bio.map((paragraph, index) => (
             <ScrollReveal key={index} delay={index * 120}>

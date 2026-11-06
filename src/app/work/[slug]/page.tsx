@@ -35,10 +35,10 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
           <a href="/#work" className="nav-link text-sm font-medium">
             ← All work
           </a>
-          <h1 className="mt-10 max-w-[18ch] font-display uppercase text-[clamp(44px,7vw,96px)] leading-[0.98] tracking-[-0.02em]">
+          <h1 data-intro="load" className="mt-10 max-w-[18ch] font-display uppercase text-[clamp(44px,7vw,96px)] leading-[0.98] tracking-[-0.02em]">
             {project.title}
           </h1>
-          <p className="mt-6 max-w-[40ch] text-xl text-navy/75">{project.outcome}</p>
+          <p data-intro-follow className="mt-6 max-w-[40ch] text-xl text-navy/75">{project.outcome}</p>
 
           <dl className="mt-12 grid gap-6 border-y border-navy/15 py-6 text-sm sm:grid-cols-[1fr_1fr_2fr]">
             {[

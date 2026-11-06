@@ -27,7 +27,7 @@ export default function Path() {
   return (
     <section data-tone="cream" className="pb-48 pt-24">
       <div className="mx-auto max-w-[1200px] px-4 md:px-10">
-        <h2 className="font-display uppercase text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em]">Path</h2>
+        <h2 data-intro="view" className="font-display uppercase text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em]">Path</h2>
 
         <div ref={railRef} className="relative mt-16">
           <span ref={lineRef} aria-hidden className="absolute bottom-2 left-[4px] top-2 w-px origin-top bg-navy" />

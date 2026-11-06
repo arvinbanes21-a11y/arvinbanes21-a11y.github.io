@@ -86,13 +86,13 @@ export default function ContactForm() {
     <section id="contact" data-tone="navy" className="flex min-h-[100dvh] flex-col justify-between bg-navy pb-10 pt-40 text-cream">
       <div className="mx-auto grid w-full max-w-[1200px] gap-16 px-4 md:grid-cols-2 md:px-10">
         <div>
-          <h2 className="breathe-scale font-display uppercase text-[clamp(52px,7vw,100px)] leading-[1.02] tracking-[-0.02em]">
+          <h2 data-intro="view" className="breathe-scale font-display uppercase text-[clamp(52px,7vw,100px)] leading-[1.02] tracking-[-0.02em]">
             Let’s build something.
           </h2>
-          <p className="mt-8 max-w-[40ch] text-lg text-cream/75">
+          <p data-intro-follow className="mt-8 max-w-[40ch] text-lg text-cream/75">
             A product, a role, or an idea you want to test. Tell me what you have in mind.
           </p>
-          <div className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          <div data-intro-follow className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-2">
             <a href={`mailto:${contactEmail}`} className="link-underline text-lg">
               {contactEmail}
             </a>

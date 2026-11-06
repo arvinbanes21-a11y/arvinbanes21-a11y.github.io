@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { Anton, Archivo } from 'next/font/google';
 import { profile } from '@/content/site';
 import Nav from '@/components/Nav';
+import HeadingIntros from '@/components/HeadingIntros';
 
 // Tall condensed caps for headings and a plain grotesk for text.
 const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
@@ -13,14 +14,23 @@ export const metadata: Metadata = {
   description: profile.headline,
 };
 
+// Runs before the first paint: `js` lets the intros hide what they are about to bring in, and
+// `splash` arms the opener, only on the home page from the top with motion allowed. The opener
+// ends at the top of the page, so a reload doesn't restore the old scroll position under it.
+const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');if(location.pathname==='/'&&!location.hash&&matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('splash');history.scrollRestoration='manual'}})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
       <body>
         <div className="breath-shade" aria-hidden />
         <div className="grain" aria-hidden />
         <Nav />
         {children}
+        <HeadingIntros />
       </body>
     </html>
   );

@@ -232,3 +232,51 @@ html[data-nav-tone='navy'] .site-nav {
     background-position: right bottom;
   }
 }
+
+/* Intros: the opener on the home page (Splash) and the heading intros (HeadingIntros). The head
+   script in the layout adds `js` (and `splash` when the opener will play) before the first paint,
+   so nothing flashes in early. Without JS or with reduced motion everything is simply there, and
+   if the script never arms, a failsafe shows it all after 4s. */
+.splash-screen {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.splash .splash-screen {
+    display: block;
+    animation: intro-gone 0s 4s forwards;
+  }
+  html.splash [data-splash-hide],
+  html.js [data-intro]:not([data-intro-done]),
+  html.js [data-intro-follow]:not([data-intro-done]) {
+    visibility: hidden;
+    animation: intro-failsafe 0s 4s forwards;
+  }
+  html.splash-armed .splash-screen,
+  html.splash-armed [data-splash-hide],
+  html.intro-armed [data-intro]:not([data-intro-done]),
+  html.intro-armed [data-intro-follow]:not([data-intro-done]) {
+    animation: none;
+  }
+  /* The breathing headings keep their breath going underneath, so it stays in step. */
+  html.splash .breathe-scale[data-splash-hide],
+  html.js .breathe-scale[data-intro]:not([data-intro-done]) {
+    animation: breathe-scale var(--breath) ease-in-out infinite alternate, intro-failsafe 0s 4s forwards;
+  }
+  html.splash-armed .breathe-scale[data-splash-hide],
+  html.intro-armed .breathe-scale[data-intro]:not([data-intro-done]) {
+    animation: breathe-scale var(--breath) ease-in-out infinite alternate;
+  }
+}
+@keyframes intro-failsafe {
+  to { visibility: visible; }
+}
+@keyframes intro-gone {
+  to { visibility: hidden; }
+}
+.intro-bar {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  pointer-events: none;
+  transform: scaleX(0);
+}
