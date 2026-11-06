@@ -13,9 +13,9 @@ const CARD_BACK = [profile.currently];
 const PANEL_ROTATE = -35;
 
 const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
-// The signature recording: how long it takes to write (123 frames at 30 fps), and how long the
-// finished signature stays before fading.
-const SIGNATURE_WRITES = 4.1;
+// The signature recording, played at twice Arvin's pen speed: how long it takes to write
+// (123 frames at 60 fps), and how long the finished signature stays before fading.
+const SIGNATURE_WRITES = 2.05;
 const SIGNATURE_STAYS = 1;
 
 // The hero words, drawn twice: navy under the dive panel, and a cream copy above it clipped to
