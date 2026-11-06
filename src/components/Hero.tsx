@@ -27,7 +27,7 @@ const SIGNATURE_STAYS = 1;
 function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement>; nameRef?: Ref<HTMLHeadingElement> }) {
   return (
     <>
-      <h1 ref={nameRef} data-splash-hide className="breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
+      <h1 ref={nameRef} data-splash-hide data-alias="ゴッドスピード" className="hero-name relative breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
         {profile.name}
       </h1>
       {/* Arvin signing, from a screen recording with the background keyed out: it writes itself
@@ -197,6 +197,54 @@ export default function Hero() {
         gsap.set(pictures, { clearProps: 'height,marginTop' });
         imgs.forEach((img) => img.removeAttribute('src'));
         if (url) URL.revokeObjectURL(url);
+      };
+    });
+    // The name changes form for a beat every 3s: a slice glitch cuts both copies to ゴッドスピード
+    // and back. It starts once the opener has handed over, and only runs while the hero is on
+    // screen and the page is visible.
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const names = Array.from(sectionRef.current!.querySelectorAll<HTMLElement>('.hero-name'));
+      const frame = (clip: string, shift: string) => () => names.forEach((n) => Object.assign(n.style, { clipPath: clip, translate: shift }));
+      const alias = (on: boolean) => () => names.forEach((n) => n.toggleAttribute('data-alias-on', on));
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.74 });
+      [
+        [0.02, true],
+        [1.14, false],
+      ].forEach(([at, on]) => {
+        const t = at as number;
+        tl.call(frame('inset(0 0 55% 0)', '-10px 0'), [], t)
+          .call(frame('inset(45% 0 0 0)', '8px 0'), [], t + 0.04)
+          .call(alias(on as boolean), [], t + 0.04)
+          .call(frame('inset(20% 0 35% 0)', '-4px 0'), [], t + 0.08)
+          .call(frame('', ''), [], t + 0.12);
+      });
+      let started = false;
+      let onScreen = true;
+      const sync = () => (started && onScreen && !document.hidden ? tl.resume() : tl.pause());
+      const observer = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        sync();
+      });
+      observer.observe(sectionRef.current!);
+      document.addEventListener('visibilitychange', sync);
+      let wait: gsap.core.Tween | undefined;
+      const begin = () => {
+        removeEventListener('splashdone', begin);
+        wait = gsap.delayedCall(3, () => {
+          started = true;
+          sync();
+        });
+      };
+      if (document.documentElement.classList.contains('splash')) addEventListener('splashdone', begin);
+      else begin();
+      return () => {
+        removeEventListener('splashdone', begin);
+        document.removeEventListener('visibilitychange', sync);
+        observer.disconnect();
+        wait?.kill();
+        tl.kill();
+        frame('', '')();
+        alias(false)();
       };
     });
     return () => mm.revert();

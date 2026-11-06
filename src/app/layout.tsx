@@ -1,6 +1,6 @@
 import './globals.css';
 import { Metadata } from 'next';
-import { Anton, Archivo } from 'next/font/google';
+import { Anton, Archivo, Dela_Gothic_One } from 'next/font/google';
 import { profile } from '@/content/site';
 import Nav from '@/components/Nav';
 import HeadingIntros from '@/components/HeadingIntros';
@@ -8,6 +8,8 @@ import HeadingIntros from '@/components/HeadingIntros';
 // Tall condensed caps for headings and a plain grotesk for text.
 const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
 const sans = Archivo({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+// A heavy gothic for the hero name's katakana alias. Not preloaded: only its katakana chunk loads.
+const jp = Dela_Gothic_One({ weight: '400', variable: '--font-jp', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: `${profile.name} | AI-powered web and mobile apps`,
@@ -21,7 +23,7 @@ const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${jp.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>

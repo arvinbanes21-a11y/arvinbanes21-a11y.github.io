@@ -280,3 +280,25 @@ html[data-nav-tone='navy'] .site-nav {
   pointer-events: none;
   transform: scaleX(0);
 }
+
+/* The hero name's alias: ゴッドスピード, drawn by a pseudo-element so the h1's text, and what
+   screen readers hear, stay the real name. The real letters only go transparent, holding the box. */
+.hero-name::after {
+  content: attr(data-alias) / '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  font-family: var(--font-jp), 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  font-weight: 900;
+  font-size: 0.82em;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  visibility: hidden;
+  -webkit-text-fill-color: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name[data-alias-on] { -webkit-text-fill-color: transparent; }
+  .hero-name[data-alias-on]::after { visibility: visible; }
+}
