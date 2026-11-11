@@ -3,7 +3,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { gsap } from 'gsap';
 import { profile } from '@/content/site';
-import { band, centreOffset, seeded, splitLetters } from '@/lib/intro';
+import { band, centreOffset, GLITCH_FRAMES, seeded, splitLetters } from '@/lib/intro';
 
 const NAME = profile.name.toUpperCase();
 const ROW = `${NAME} ${NAME} ${NAME}`;
@@ -148,6 +148,8 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
         const t = 1.62 + i * 0.035;
         tl!.set(letter, { visibility: 'visible', clipPath: band(Math.random) }, t).set(letter, { clipPath: 'inset(0% 0 0% 0)' }, t + 0.07);
       });
+      // The slice glitch throws the same Pantone yellow ghost as every other glitch.
+      GLITCH_FRAMES.forEach((frame, i) => tl!.set(nameRef.current, { '--glitch-ghost': frame.ghost }, 2.44 + i * 0.04));
       // Cream flash; the last letter drops in from its strokes.
       tl.set(root, cream, 2.0)
         .set(last, { visibility: 'visible', clipPath: 'inset(0 0 70% 0)' }, 2.04)
@@ -160,6 +162,7 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
         .set(lock, { clipPath: 'inset(46% 0 0 0)', x: home.x + 12 }, 2.48)
         .set(lock, { clipPath: 'inset(18% 0 34% 0)', x: home.x - 6 }, 2.52)
         .set(lock, { clipPath: 'inset(0% 0 0% 0)', x: home.x }, 2.56)
+        .set(nameRef.current, { '--glitch-ghost': 'none' }, 2.56)
         // Back to plain text before the flight, so it lands set exactly like the heading.
         .call(() => split!.restore(), [], 2.56)
         .set(root, { backgroundColor: 'transparent', color: NAVY }, 2.6)
@@ -204,7 +207,7 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
       ))}
       <div ref={lockRef} className="invisible fixed origin-center">
         <span className="splash-bar invisible absolute -left-[6%] bottom-[12%] h-[10%] w-[40%] bg-current" />
-        <p ref={nameRef} className="breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
+        <p ref={nameRef} className="glitch-ghost breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
           {profile.name}
         </p>
       </div>

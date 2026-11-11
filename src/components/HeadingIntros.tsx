@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { gsap } from 'gsap';
-import { band, flicker, splitLetters } from '@/lib/intro';
+import { band, flicker, glitchFrame, GLITCH_FRAMES, splitLetters } from '@/lib/intro';
 
 const FULL = 'inset(0% 0 0% 0)';
 
@@ -33,12 +33,12 @@ export default function HeadingIntros() {
       follow.forEach((f) => (f.style.opacity = '0'));
       [el, ...follow].forEach((e) => e.setAttribute('data-intro-done', ''));
 
-      const glitch = (clip: string, shift: string) => () => Object.assign(el.style, { clipPath: clip, translate: shift });
       const tl = gsap.timeline({
         onComplete: () => {
           restore();
           bar.remove();
-          Object.assign(el.style, { position, clipPath: '', translate: '' });
+          el.style.position = position;
+          glitchFrame([el]);
         },
       });
       tl.fromTo(bar, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.18, ease: 'power4.in' }, 0)
@@ -56,10 +56,8 @@ export default function HeadingIntros() {
         .set(letters, { clipPath: () => (Math.random() < 0.3 ? FULL : band(Math.random)) }, 0.26)
         .set(letters, { clipPath: () => band(Math.random) }, 0.34)
         .set(letters, { clipPath: FULL }, 0.42)
-        .call(glitch('inset(0 0 55% 0)', '-10px 0'), [], 0.46)
-        .call(glitch('inset(45% 0 0 0)', '8px 0'), [], 0.5)
-        .call(glitch('inset(20% 0 35% 0)', '-4px 0'), [], 0.54)
-        .call(glitch('', ''), [], 0.58);
+        .call(() => glitchFrame([el]), [], 0.58);
+      GLITCH_FRAMES.forEach((frame, i) => tl.call(() => glitchFrame([el], frame), [], 0.46 + i * 0.04));
       flicker(tl, follow, 0.5);
       if (follow.length) tl.set(follow, { clearProps: 'opacity' });
       timelines.push(tl);

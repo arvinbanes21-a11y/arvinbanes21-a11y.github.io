@@ -7,7 +7,7 @@ import AdaptiveLanyard from '@/components/AdaptiveLanyard';
 import Splash from '@/components/Splash';
 import { useMagnet } from '@/hooks/useMagnet';
 import { setNavTone } from '@/lib/navTone';
-import { flicker } from '@/lib/intro';
+import { flicker, glitchFrame, GLITCH_FRAMES } from '@/lib/intro';
 import { profile } from '@/content/site';
 
 // Stable reference: the card texture is rebuilt whenever this array changes identity.
@@ -27,7 +27,7 @@ const SIGNATURE_STAYS = 1;
 function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement>; nameRef?: Ref<HTMLHeadingElement> }) {
   return (
     <>
-      <h1 ref={nameRef} data-splash-hide data-alias="ゴッドスピード" className="hero-name relative breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
+      <h1 ref={nameRef} data-splash-hide data-alias="ゴッドスピード" className="hero-name glitch-ghost relative breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
         {profile.name}
       </h1>
       {/* Arvin signing, from a screen recording with the background keyed out: it writes itself
@@ -204,7 +204,6 @@ export default function Hero() {
     // screen and the page is visible.
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const names = Array.from(sectionRef.current!.querySelectorAll<HTMLElement>('.hero-name'));
-      const frame = (clip: string, shift: string) => () => names.forEach((n) => Object.assign(n.style, { clipPath: clip, translate: shift }));
       const alias = (on: boolean) => () => names.forEach((n) => n.toggleAttribute('data-alias-on', on));
       const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 4.46 });
       [
@@ -212,11 +211,8 @@ export default function Hero() {
         [1.42, false],
       ].forEach(([at, on]) => {
         const t = at as number;
-        tl.call(frame('inset(0 0 55% 0)', '-10px 0'), [], t)
-          .call(frame('inset(45% 0 0 0)', '8px 0'), [], t + 0.04)
-          .call(alias(on as boolean), [], t + 0.04)
-          .call(frame('inset(20% 0 35% 0)', '-4px 0'), [], t + 0.08)
-          .call(frame('', ''), [], t + 0.12);
+        GLITCH_FRAMES.forEach((frame, i) => tl.call(() => glitchFrame(names, frame), [], t + i * 0.04));
+        tl.call(alias(on as boolean), [], t + 0.04).call(() => glitchFrame(names), [], t + 0.12);
       });
       let started = false;
       let onScreen = true;
@@ -243,7 +239,7 @@ export default function Hero() {
         observer.disconnect();
         wait?.kill();
         tl.kill();
-        frame('', '')();
+        glitchFrame(names);
         alias(false)();
       };
     });

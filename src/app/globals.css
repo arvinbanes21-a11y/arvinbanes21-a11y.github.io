@@ -302,3 +302,12 @@ html[data-nav-tone='navy'] .site-nav {
   .hero-name[data-alias-on] { -webkit-text-fill-color: transparent; }
   .hero-name[data-alias-on]::after { visibility: visible; }
 }
+
+/* The glitch frames' Pantone yellow ghost (set as --glitch-ghost while a frame is on). The hero
+   name's real letters are hidden during its alias, so there the ghost moves to the alias. */
+[data-intro],
+.glitch-ghost {
+  text-shadow: var(--glitch-ghost, none);
+}
+.hero-name[data-alias-on] { text-shadow: none; }
+.hero-name[data-alias-on]::after { text-shadow: var(--glitch-ghost, none); }
