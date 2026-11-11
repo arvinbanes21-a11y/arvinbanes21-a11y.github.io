@@ -276,7 +276,8 @@ html[data-nav-tone='navy'] .site-nav {
 .intro-bar {
   position: absolute;
   inset: 0;
-  background: currentColor;
+  /* Pantone Yellow C: the block that cuts across before the letters land. */
+  background: #fedd00;
   pointer-events: none;
   transform: scaleX(0);
 }

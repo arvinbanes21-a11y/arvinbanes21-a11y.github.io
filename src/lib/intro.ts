@@ -66,9 +66,9 @@ export const PANTONE_YELLOW = '#FEDD00';
 /** The slice glitch, three hard frames: each crops a band, nudges it sideways, and throws a yellow
  *  ghost of the letters the other way (read by CSS as --glitch-ghost, a text-shadow). */
 export const GLITCH_FRAMES = [
-  { clip: 'inset(0 0 55% 0)', shift: '-10px 0', ghost: `6px 0 ${PANTONE_YELLOW}` },
-  { clip: 'inset(45% 0 0 0)', shift: '8px 0', ghost: `-6px 0 ${PANTONE_YELLOW}` },
-  { clip: 'inset(20% 0 35% 0)', shift: '-4px 0', ghost: `3px 0 ${PANTONE_YELLOW}` },
+  { clip: 'inset(0 0 55% 0)', shift: '-10px 0', ghost: `9px 0 ${PANTONE_YELLOW}` },
+  { clip: 'inset(45% 0 0 0)', shift: '8px 0', ghost: `-8px 0 ${PANTONE_YELLOW}` },
+  { clip: 'inset(20% 0 35% 0)', shift: '-4px 0', ghost: `5px 0 ${PANTONE_YELLOW}` },
 ];
 
 /** Puts elements on a glitch frame, or back to clean with no frame. */

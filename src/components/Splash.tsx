@@ -3,14 +3,18 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { gsap } from 'gsap';
 import { profile } from '@/content/site';
-import { band, centreOffset, GLITCH_FRAMES, seeded, splitLetters } from '@/lib/intro';
+import { band, centreOffset, PANTONE_YELLOW, seeded, splitLetters } from '@/lib/intro';
 
 const NAME = profile.name.toUpperCase();
 const ROW = `${NAME} ${NAME} ${NAME}`;
 const CREAM = '#f8f0e5';
 const NAVY = '#082052';
 const navy = { backgroundColor: NAVY, color: CREAM };
+// The slice glitch's yellow ghosts, in the lockup's own pixels (it is at about 0.6 scale then).
+const Y = PANTONE_YELLOW;
+const OPENER_GHOSTS = [`16px 0 ${Y}`, `-14px 0 ${Y}, 22px 0 ${Y}`, `9px 0 ${Y}`];
 const cream = { backgroundColor: CREAM, color: NAVY };
+const yellow = { backgroundColor: PANTONE_YELLOW, color: NAVY };
 
 // Loose bars scattered around the frame while the letters are in pieces. Seeded, so the server
 // render and the browser agree on where they sit.
@@ -148,10 +152,10 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
         const t = 1.62 + i * 0.035;
         tl!.set(letter, { visibility: 'visible', clipPath: band(Math.random) }, t).set(letter, { clipPath: 'inset(0% 0 0% 0)' }, t + 0.07);
       });
-      // The slice glitch throws the same Pantone yellow ghost as every other glitch.
-      GLITCH_FRAMES.forEach((frame, i) => tl!.set(nameRef.current, { '--glitch-ghost': frame.ghost }, 2.44 + i * 0.04));
-      // Cream flash; the last letter drops in from its strokes.
-      tl.set(root, cream, 2.0)
+      // The slice glitch throws the Pantone yellow ghost, wider than elsewhere: the lockup is scaled down.
+      OPENER_GHOSTS.forEach((ghost, i) => tl!.set(nameRef.current, { '--glitch-ghost': ghost }, 2.44 + i * 0.04));
+      // A hard cut to Pantone yellow; the last letter drops in from its strokes.
+      tl.set(root, yellow, 2.0)
         .set(last, { visibility: 'visible', clipPath: 'inset(0 0 70% 0)' }, 2.04)
         .set(last, { clipPath: 'inset(0 0 35% 0)' }, 2.1)
         .set(last, { clipPath: 'inset(0% 0 0% 0)' }, 2.16)
@@ -203,10 +207,10 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
         {NAME.split(' ')[0]}
       </p>
       {BITS.map((style, i) => (
-        <span key={i} className="splash-bit invisible absolute bg-current" style={style} />
+        <span key={i} className="splash-bit invisible absolute bg-current" style={i % 3 ? style : { ...style, background: PANTONE_YELLOW }} />
       ))}
       <div ref={lockRef} className="invisible fixed origin-center">
-        <span className="splash-bar invisible absolute -left-[6%] bottom-[12%] h-[10%] w-[40%] bg-current" />
+        <span className="splash-bar invisible absolute -left-[6%] bottom-[12%] h-[10%] w-[40%]" style={{ background: PANTONE_YELLOW }} />
         <p ref={nameRef} className="glitch-ghost breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
           {profile.name}
         </p>
