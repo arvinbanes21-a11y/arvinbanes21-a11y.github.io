@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type PointerEvent, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type SyntheticEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { gsap } from 'gsap';
 import FolderJs from '@/components/Folder';
@@ -35,9 +35,10 @@ export default function WorkFolder() {
   // Mirrors the folders' own zoom toggle, so a second click on the same paper navigates.
   const zoomed = useRef<string | null>(null);
 
+  // Scattering on hover needs a mouse and room to fan out; phones and tablets tap a stack open.
+  // (wide is only true after mount, so matchMedia never runs on the server.)
+  const scatter = wide === true && matchMedia('(hover: hover)').matches;
   const all = FOLDERS.flatMap(({ category, label }) => projectsIn(category).map((p, i, list) => ({ p, label, i, n: list.length })));
-  const pick = all.find(({ p }) => p.slug === active);
-
   useEffect(() => {
     const query = matchMedia('(min-width: 640px)');
     const sync = () => setWide(query.matches);
@@ -66,26 +67,11 @@ export default function WorkFolder() {
     };
   }, [active]);
 
-  // A focused (or, in an open folder, hovered) paper is the one under it.
+  // The paper under the pointer (or focus) is the selection. With a mouse the folders scatter
+  // their papers on hover, so the one under the pointer is never hidden behind another.
   const select = (event: SyntheticEvent) => {
     const slug = slugOf((event.target as Element).closest?.('[data-folder-item]'));
     if (slug) setActive(slug);
-  };
-  // Closed, a folder's papers overlap and only the front ones can be hit, so the pointer picks the
-  // paper whose centre is nearest across: the one the folder's own peek is already lifting.
-  const hover = (event: PointerEvent<HTMLDivElement>) => {
-    const shelf = event.currentTarget;
-    if (shelf.querySelector('.folder-root[data-open]')) return select(event);
-    const stage = shelf.querySelector('.folder-stage')?.getBoundingClientRect();
-    if (!stage || event.clientX < stage.left || event.clientX > stage.right || event.clientY < stage.top || event.clientY > stage.bottom) return;
-    let best: string | null = null;
-    let gap = Infinity;
-    shelf.querySelectorAll('.folder-item').forEach((paper) => {
-      const box = paper.getBoundingClientRect();
-      const d = Math.abs(box.left + box.width / 2 - event.clientX);
-      if (d < gap) [best, gap] = [slugOf(paper), d];
-    });
-    if (best) setActive(best);
   };
 
   return (
@@ -95,7 +81,8 @@ export default function WorkFolder() {
         {FOLDERS.map(({ category, label }) => {
           const list = projectsIn(category);
           return (
-            <div key={category} className="h-[94px] sm:h-[167px]" onPointerMove={hover} onFocus={select}>
+            // The open folder's scattered papers reach over its neighbours, so it sits above them.
+            <div key={category} className={`relative h-[94px] sm:h-[167px] ${open === category ? 'z-10' : ''}`} onPointerMove={select} onFocus={select}>
               {wide !== null && (
                 <Folder
                   label={label}
@@ -103,7 +90,8 @@ export default function WorkFolder() {
                   paperColor="#f8f0e5"
                   theme="dark"
                   size={wide ? 0.85 : 0.48}
-                  layout="stack"
+                  layout={scatter ? 'spread' : 'stack'}
+                  openOn={scatter ? 'hover' : 'click'}
                   open={open === category}
                   onOpenChange={(value: boolean) => {
                     setOpen(value ? category : null);
@@ -144,34 +132,35 @@ export default function WorkFolder() {
         })}
       </div>
 
-      <div className="work-panel" aria-live="polite">
-        {pick ? (
-          <>
+      {/* Every entry sits in the same grid cell and only the selected one shows, so the panel is
+          always as tall as its tallest entry: nothing around it moves when the selection changes. */}
+      <div className="work-panel grid" aria-live="polite">
+        {all.map(({ p, label, i, n }) => (
+          <div key={p.slug} className={`[grid-area:1/1] ${p.slug === active ? '' : 'invisible'}`}>
             <p className="text-sm tabular-nums text-cream/50">
-              {pick.label} · {pad(pick.i + 1)} / {pad(pick.n)}
+              {label} · {pad(i + 1)} / {pad(n)}
             </p>
-            <img src={pick.p.coverImage} alt="" width={520} height={390} className="mt-4 aspect-[16/9] w-full rounded object-cover" />
-            <h3 ref={titleRef} className="mt-6 font-display uppercase leading-[1.05] text-[clamp(28px,3vw,40px)]">
-              {pick.p.title}
+            <img src={p.coverImage} alt="" width={520} height={390} loading="lazy" className="mt-4 aspect-[16/9] w-full rounded object-cover" />
+            <h3 ref={p.slug === active ? titleRef : undefined} className="mt-6 font-display uppercase leading-[1.05] text-[clamp(28px,3vw,40px)]">
+              {p.title}
             </h3>
-            <p className="mt-3 text-cream/75">{pick.p.outcome}</p>
+            <p className="mt-3 text-cream/75">{p.outcome}</p>
             <p className="mt-4 text-sm text-cream/50">
-              {pick.p.role} · {pick.p.year}
+              {p.role} · {p.year}
             </p>
-            <p className="mt-1 text-sm text-cream/50">{pick.p.stack.join(', ')}</p>
-            <a href={`/work/${pick.p.slug}/`} className="link-underline mt-6 inline-block text-sm font-semibold">
+            <p className="mt-1 text-sm text-cream/50">{p.stack.join(', ')}</p>
+            <a href={`/work/${p.slug}/`} className="link-underline mt-6 inline-block text-sm font-semibold">
               View case study →
             </a>
-          </>
-        ) : (
-          <>
-            <p className="text-sm text-cream/50">Games</p>
-            <h3 ref={titleRef} className="mt-4 font-display uppercase leading-[1.05] text-[clamp(28px,3vw,40px)]">
-              Coming soon
-            </h3>
-            <p className="mt-3 text-cream/75">Games are in the works. This folder fills up as they ship.</p>
-          </>
-        )}
+          </div>
+        ))}
+        <div className={`[grid-area:1/1] ${active === SOON ? '' : 'invisible'}`}>
+          <p className="text-sm text-cream/50">Games</p>
+          <h3 ref={active === SOON ? titleRef : undefined} className="mt-4 font-display uppercase leading-[1.05] text-[clamp(28px,3vw,40px)]">
+            Coming soon
+          </h3>
+          <p className="mt-3 text-cream/75">Games are in the works. This folder fills up as they ship.</p>
+        </div>
       </div>
     </div>
   );
