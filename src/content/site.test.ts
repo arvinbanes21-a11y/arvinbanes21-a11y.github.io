@@ -11,3 +11,9 @@ test('every project has case-study copy', () => assert.ok(projects.every(p => p.
 test('no placeholder links', () => assert.ok(projects.every(p => p.liveUrl !== 'https://github.com' && p.githubUrl !== 'https://github.com')));
 test('no em or en dashes in content', () => assert.doesNotMatch(JSON.stringify(site), /[—–]/));
 test('exactly one timeline entry is now', () => assert.equal(timeline.filter(t => t.now).length, 1));
+test('every project sits in one folder: web, app or game', () => assert.ok(projects.every(p => ['web', 'app', 'game'].includes(p.category))));
+test('projectsIn splits the folders as agreed', () => {
+  assert.deepEqual(site.projectsIn('web').map(p => p.slug), ['ai-quiz-engine', 'online-tutoring-hub', 'aura-digital-wealth']);
+  assert.deepEqual(site.projectsIn('app').map(p => p.slug), ['ar-depth-fusion', 'java-class-scheduler']);
+  assert.deepEqual(site.projectsIn('game'), []);
+});

@@ -13,8 +13,12 @@ export interface Profile {
   social: { github?: string; twitter?: string; linkedin?: string; email: string };
 }
 
+/** Which folder a project sits in on the home page. */
+export type Category = 'web' | 'app' | 'game';
+
 export interface Project {
   slug: string;
+  category: Category;
   title: string;
   outcome: string;
   role: string;
@@ -70,6 +74,7 @@ export const profile: Profile = {
 export const projects: Project[] = [
   {
     slug: 'ar-depth-fusion',
+    category: 'app',
     title: 'AR-Anchored Monocular Depth Fusion',
     outcome: 'Estimates food volume and macros from one overhead photo.',
     role: 'Thesis group leader',
@@ -86,6 +91,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'ai-quiz-engine',
+    category: 'web',
     title: 'AI Note-Taking & Quiz Synthesis Engine',
     outcome: 'Turns lecture notes into quizzes and flashcards.',
     role: 'Developer, Programming 2 project',
@@ -101,6 +107,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'java-class-scheduler',
+    category: 'app',
     title: 'Automated Class Scheduling System',
     outcome: 'Generates clash-free class timetables from constraints.',
     role: 'Java developer',
@@ -114,6 +121,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'online-tutoring-hub',
+    category: 'web',
     title: 'Web-Based Online Tutoring Hub',
     outcome: 'Connects student tutors with students who need help.',
     role: 'Developer, Software Engineering capstone',
@@ -129,6 +137,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'aura-digital-wealth',
+    category: 'web',
     title: 'Aura Digital Wealth Platform',
     outcome: 'Tracks a portfolio with live valuation charts and payments.',
     role: 'Developer',
@@ -195,6 +204,10 @@ export const skillCategories: { category: string; skills: string[] }[] = [
   { category: 'Certified foundations', skills: ['Networking Basics (Cisco)', 'Data Science Fundamentals (Cisco)', 'JavaScript Essentials (Cisco)', 'Computer Systems Servicing (TESDA NC II)'] },
   { category: 'Research and teamwork', skills: ['AR and computer vision (thesis research)', 'Thesis group leadership', 'Team collaboration (capstone group)'] },
 ];
+
+export function projectsIn(category: Category): Project[] {
+  return projects.filter((p) => p.category === category);
+}
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
