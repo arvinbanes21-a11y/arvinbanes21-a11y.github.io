@@ -46,10 +46,6 @@ section {
   from { opacity: 0.55; }
   to { opacity: 1; }
 }
-@keyframes breathe-drift {
-  from { transform: translate(0, 0) scale(1.03); }
-  to { transform: translate(-1.5%, -1%) scale(1.06); }
-}
 @keyframes breathe-tilt {
   from { transform: rotate(-2deg); }
   to { transform: rotate(-0.5deg); }
@@ -65,7 +61,6 @@ section {
 
 .breathe-scale { animation: breathe-scale var(--breath) ease-in-out infinite alternate; transform-origin: left center; }
 .breathe-pulse { animation: breathe-pulse var(--breath) ease-in-out infinite alternate; }
-.breathe-drift { animation: breathe-drift var(--breath) ease-in-out infinite alternate; }
 .breathe-tilt { animation: breathe-tilt var(--breath) ease-in-out infinite alternate; }
 
 /* Fixed, non-interactive layers so they never repaint with scroll. */
@@ -153,7 +148,6 @@ section {
 @media (prefers-reduced-motion: reduce) {
   .breathe-scale,
   .breathe-pulse,
-  .breathe-drift,
   .breathe-tilt,
   .breath-shade,
   .grain {
@@ -202,21 +196,11 @@ html[data-nav-tone='navy'] .site-nav {
 .link-underline {
   background-size: 100% 1px;
 }
-/* Work rows: a mouse reveals each cover on hover or focus; touch screens always show it. */
-.work-cover,
+/* The case study's next-project link: its title nudges across on hover or focus. */
 .work-title {
-  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+  transition: transform 250ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .work-cover {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  .work-row:hover .work-cover,
-  .work-row:focus-visible .work-cover {
-    opacity: 1;
-    transform: none;
-  }
   .work-row:hover .work-title,
   .work-row:focus-visible .work-title {
     transform: translateX(8px);
