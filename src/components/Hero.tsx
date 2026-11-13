@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type Ref } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AdaptiveLanyard from '@/components/AdaptiveLanyard';
+import HeroFlame from '@/components/HeroFlame';
 import Splash from '@/components/Splash';
 import { useMagnet } from '@/hooks/useMagnet';
 import { setNavTone } from '@/lib/navTone';
@@ -257,6 +258,8 @@ export default function Hero() {
           aria-hidden
           className="pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
         />
+        {/* Under the sweeping panel (z-2) and the card (z-3). */}
+        <HeroFlame />
         {/* No z-index on the grid or the text wrapper: the navy text stays under the sweeping panel,
             the cream copy and the card above it. */}
         <div className="mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 items-center gap-6 px-4 pt-24 md:grid-cols-[1.15fr_0.85fr] md:px-10 md:pt-0">
