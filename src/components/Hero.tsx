@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type Ref } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AdaptiveLanyard from '@/components/AdaptiveLanyard';
+import HeroBackdrop from '@/components/HeroBackdrop';
 import Splash from '@/components/Splash';
 import { useMagnet } from '@/hooks/useMagnet';
 import { setNavTone } from '@/lib/navTone';
@@ -252,6 +253,8 @@ export default function Hero() {
   return (
     <>
       <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100dvh] overflow-clip">
+        {/* First in the section, so the text, the sweeping panel and the card all paint over it. */}
+        <HeroBackdrop />
         <div
           ref={panelRef}
           aria-hidden
