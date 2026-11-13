@@ -312,3 +312,9 @@ html[data-nav-tone='navy'] .site-nav {
 }
 .hero-name[data-alias-on] { text-shadow: none; }
 .hero-name[data-alias-on]::after { text-shadow: var(--glitch-ghost, none); }
+
+/* The project paper selected in the folder (hovered, focused or tapped). */
+.folder-item[data-active] {
+  outline: 3px solid #ffb012;
+  outline-offset: 2px;
+}
