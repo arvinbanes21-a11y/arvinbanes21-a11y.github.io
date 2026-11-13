@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type ReactNode, type SyntheticEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { gsap } from 'gsap';
 import FolderJs from '@/components/Folder';
@@ -22,7 +22,7 @@ const slugOf = (paper: Element | null) => paper?.querySelector<HTMLElement>('[da
 /** Three folders of projects (React Bits' Folder): Webs, Apps and Games, with one panel beside
  *  them. Hovering (or focusing, or tapping) a paper selects it: a Saffron outline marks it and
  *  the panel shows it. Click a folder open, click a paper to zoom it, click it again for its case study. */
-export default function WorkFolder() {
+export default function WorkFolder({ heading }: { heading: ReactNode }) {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -75,9 +75,13 @@ export default function WorkFolder() {
   };
 
   return (
-    <div className="grid items-center gap-12 pb-16 pt-40 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    // The heading sits right over the folders, with just the room their opened papers rise into;
+    // from xl the panel stands beside the pair.
+    <div className="grid items-start gap-16 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div>
+      {heading}
       {/* Each slot is the folder's own height at this size, so nothing moves when they appear. */}
-      <div ref={rootRef} className="flex justify-center gap-2 sm:gap-8">
+      <div ref={rootRef} className="mt-24 flex justify-center gap-2 sm:gap-8">
         {FOLDERS.map(({ category, label }) => {
           const list = projectsIn(category);
           return (
@@ -131,6 +135,7 @@ export default function WorkFolder() {
             </div>
           );
         })}
+      </div>
       </div>
 
       {/* Every entry sits in the same grid cell and only the selected one shows, so the panel is

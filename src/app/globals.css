@@ -300,7 +300,8 @@ html[data-nav-tone='navy'] .site-nav {
 /* The project paper selected in the folder (hovered, focused or tapped). */
 .folder-item[data-active] {
   outline: 3px solid #ffb012;
-  outline-offset: 2px;
+  /* Drawn just inside the paper, so a paper tucked in the folder never shows it below the flap. */
+  outline-offset: -3px;
 }
 
 /* The folder's name, centred on its front flap (above the flap's glint layer). */
