@@ -67,7 +67,7 @@ section {
 /* Fixed, non-interactive layers so they never repaint with scroll. */
 /* The waves (PageWaves): pinned behind the whole page while the content scrolls over it; the
    navy sections and the hero's navy sweep cover it. Before the opener lands everything waits in
-   its starting state; data-play runs the intro once: the waves settle in back to front, the gold
+   its starting state; data-play runs the intro once: the waves settle in, the gold
    edges draw on, and one light sweeps across. */
 .page-waves {
   position: fixed;
@@ -76,23 +76,16 @@ section {
   pointer-events: none;
   overflow: hidden;
 }
-.page-waves svg {
+.page-waves svg,
+.pw-waves {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
-.pw-wave {
-  fill: url(#pw-paper);
-  filter: url(#pw-relief);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.pw-ridge {
-  fill: none;
-  stroke: url(#pw-ridge);
-  stroke-width: 7;
-  stroke-linecap: round;
-  opacity: 0.55;
+.pw-waves {
+  object-fit: cover;
 }
 .pw-gold {
   fill: none;
@@ -108,11 +101,10 @@ section {
   transform: translateX(100%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .page-waves:not([data-play]) .pw-wave { opacity: 0; }
-  .page-waves:not([data-play]) .pw-gold { stroke-dashoffset: 1.05; }
-  .page-waves[data-play] .pw-wave {
+  .page-waves:not([data-play]) .pw-waves { opacity: 0; }
+  /* Only opacity and transform on one image: the compositor moves it, nothing is redrawn. */
+  .page-waves[data-play] .pw-waves {
     animation: pw-settle 900ms var(--ease-out) both;
-    animation-delay: calc(var(--i) * 70ms);
   }
   .page-waves[data-play] .pw-gold {
     animation: pw-draw 1100ms cubic-bezier(0.77, 0, 0.175, 1) both;
@@ -123,7 +115,7 @@ section {
   }
 }
 @keyframes pw-settle {
-  from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.97); }
+  from { opacity: 0; transform: scale(1.03); }
 }
 @keyframes pw-draw {
   from { stroke-dashoffset: 1.05; }
