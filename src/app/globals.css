@@ -276,8 +276,8 @@ html[data-nav-tone='navy'] .site-nav {
 .intro-bar {
   position: absolute;
   inset: 0;
-  /* Pantone Yellow C: the block that cuts across before the letters land. */
-  background: #fedd00;
+  /* Pantone Saffron 14-1064 TPG: the block that cuts across before the letters land. */
+  background: #ffb012;
   pointer-events: none;
   transform: scaleX(0);
 }
@@ -304,7 +304,7 @@ html[data-nav-tone='navy'] .site-nav {
   .hero-name[data-alias-on]::after { visibility: visible; }
 }
 
-/* The glitch frames' Pantone yellow ghost (set as --glitch-ghost while a frame is on). The hero
+/* The glitch frames' Pantone Saffron ghost (set as --glitch-ghost while a frame is on). The hero
    name's real letters are hidden during its alias, so there the ghost moves to the alias. */
 [data-intro],
 .glitch-ghost {

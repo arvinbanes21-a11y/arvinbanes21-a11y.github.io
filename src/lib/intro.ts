@@ -60,8 +60,8 @@ export function flicker(tl: gsap.core.Timeline, els: Element[], at: number) {
   });
 }
 
-/** Pantone Yellow C: the accent that flashes only while text glitches. */
-export const PANTONE_YELLOW = '#FEDD00';
+/** Pantone Saffron 14-1064 TPG: the accent that flashes only while text glitches. */
+export const PANTONE_YELLOW = '#FFB012';
 
 /** The slice glitch, three hard frames: each crops a band, nudges it sideways, and throws a yellow
  *  ghost of the letters the other way (read by CSS as --glitch-ghost, a text-shadow). */

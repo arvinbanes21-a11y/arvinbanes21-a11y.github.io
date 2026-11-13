@@ -31,7 +31,7 @@ test('centreOffset moves a top-left box to the middle', () => {
 });
 
 test('every glitch frame clips a band and throws a Pantone yellow ghost', () => {
-  assert.equal(PANTONE_YELLOW, '#FEDD00');
+  assert.equal(PANTONE_YELLOW, '#FFB012');
   assert.equal(GLITCH_FRAMES.length, 3);
   for (const frame of GLITCH_FRAMES) {
     assert.ok(frame.clip.startsWith('inset('));

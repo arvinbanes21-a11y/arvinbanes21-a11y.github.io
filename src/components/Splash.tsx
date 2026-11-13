@@ -152,9 +152,9 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
         const t = 1.62 + i * 0.035;
         tl!.set(letter, { visibility: 'visible', clipPath: band(Math.random) }, t).set(letter, { clipPath: 'inset(0% 0 0% 0)' }, t + 0.07);
       });
-      // The slice glitch throws the Pantone yellow ghost, wider than elsewhere: the lockup is scaled down.
+      // The slice glitch throws the Pantone Saffron ghost, wider than elsewhere: the lockup is scaled down.
       OPENER_GHOSTS.forEach((ghost, i) => tl!.set(nameRef.current, { '--glitch-ghost': ghost }, 2.44 + i * 0.04));
-      // A hard cut to Pantone yellow; the last letter drops in from its strokes.
+      // A hard cut to Pantone Saffron; the last letter drops in from its strokes.
       tl.set(root, yellow, 2.0)
         .set(last, { visibility: 'visible', clipPath: 'inset(0 0 70% 0)' }, 2.04)
         .set(last, { clipPath: 'inset(0 0 35% 0)' }, 2.1)
