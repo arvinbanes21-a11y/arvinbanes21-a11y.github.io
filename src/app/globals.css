@@ -14,7 +14,8 @@ html {
 }
 
 body {
-  background: var(--cream);
+  /* Transparent so the pinned silk (.page-silk) shows through; the cream comes from html. */
+  background: transparent;
   color: var(--navy);
   font-family: var(--font-sans), system-ui, sans-serif;
   line-height: 1.65;
@@ -64,6 +65,16 @@ section {
 .breathe-tilt { animation: breathe-tilt var(--breath) ease-in-out infinite alternate; }
 
 /* Fixed, non-interactive layers so they never repaint with scroll. */
+/* The silk: pinned behind the whole page while the content scrolls over it. Its white is
+   multiplied onto the cream; the navy sections and the hero's navy sweep cover it. */
+.page-silk {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/page-silk.webp') right bottom / cover no-repeat;
+  mix-blend-mode: multiply;
+}
 .breath-shade {
   position: fixed;
   inset: 0;

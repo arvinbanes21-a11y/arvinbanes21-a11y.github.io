@@ -28,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body>
+        <div className="page-silk" aria-hidden />
         <div className="breath-shade" aria-hidden />
         <div className="grain" aria-hidden />
         <Nav />
