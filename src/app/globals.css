@@ -14,7 +14,7 @@ html {
 }
 
 body {
-  /* Transparent so the pinned silk (.page-silk) shows through; the cream comes from html. */
+  /* Transparent so the pinned waves (.page-waves) show through; the cream comes from html. */
   background: transparent;
   color: var(--navy);
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -65,15 +65,71 @@ section {
 .breathe-tilt { animation: breathe-tilt var(--breath) ease-in-out infinite alternate; }
 
 /* Fixed, non-interactive layers so they never repaint with scroll. */
-/* The silk: pinned behind the whole page while the content scrolls over it. Its white is
-   multiplied onto the cream; the navy sections and the hero's navy sweep cover it. */
-.page-silk {
+/* The waves (PageWaves): pinned behind the whole page while the content scrolls over it; the
+   navy sections and the hero's navy sweep cover it. Before the opener lands everything waits in
+   its starting state; data-play runs the intro once: the waves settle in back to front, the gold
+   edges draw on, and one light sweeps across. */
+.page-waves {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('/page-silk.webp') right bottom / cover no-repeat;
-  mix-blend-mode: multiply;
+  overflow: hidden;
+}
+.page-waves svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pw-wave {
+  fill: url(#pw-paper);
+  filter: url(#pw-relief);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pw-ridge {
+  fill: none;
+  stroke: url(#pw-ridge);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.pw-gold {
+  fill: none;
+  stroke: url(#pw-gold);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1.5;
+}
+.pw-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.6) 50%, transparent 62%);
+  transform: translateX(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-waves:not([data-play]) .pw-wave { opacity: 0; }
+  .page-waves:not([data-play]) .pw-gold { stroke-dashoffset: 1.05; }
+  .page-waves[data-play] .pw-wave {
+    animation: pw-settle 900ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .page-waves[data-play] .pw-gold {
+    animation: pw-draw 1100ms cubic-bezier(0.77, 0, 0.175, 1) both;
+    animation-delay: calc(900ms + var(--i) * 80ms);
+  }
+  .page-waves[data-play] .pw-sheen {
+    animation: pw-sweep 1200ms cubic-bezier(0.77, 0, 0.175, 1) 2200ms backwards;
+  }
+}
+@keyframes pw-settle {
+  from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.97); }
+}
+@keyframes pw-draw {
+  from { stroke-dashoffset: 1.05; }
+}
+@keyframes pw-sweep {
+  from { transform: translateX(-100%); }
 }
 .breath-shade {
   position: fixed;

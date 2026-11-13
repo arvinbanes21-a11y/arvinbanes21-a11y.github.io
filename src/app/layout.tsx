@@ -2,6 +2,7 @@ import './globals.css';
 import { Metadata } from 'next';
 import { Anton, Archivo, Dela_Gothic_One } from 'next/font/google';
 import { profile } from '@/content/site';
+import PageWaves from '@/components/PageWaves';
 import Nav from '@/components/Nav';
 import HeadingIntros from '@/components/HeadingIntros';
 
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body>
-        <div className="page-silk" aria-hidden />
+        <PageWaves />
         <div className="breath-shade" aria-hidden />
         <div className="grain" aria-hidden />
         <Nav />
