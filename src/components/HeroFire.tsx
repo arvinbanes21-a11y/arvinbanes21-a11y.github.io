@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
-// Silk and fire: a domain-warped noise field is lit like deep-folded cream silk that forms in from
-// the bottom-right corner, and along the right edge and the bottom its creases burn orange into Saffron.
+// Silk and fire: a domain-warped noise field is lit like folded cream silk across the whole hero,
+// and along the right edge and the bottom its crests burn orange into Saffron, with embers rising.
 const FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
@@ -41,20 +41,9 @@ float maskAt(vec2 p) { float e = edgeAt(p); return smoothstep(.3, .85, e) * smoo
 float fireFlow(vec2 p, float t) {
   return flow(p, t) + .5 * (fbm(p * 2.4 + vec2(-t * 1.6, t)) - .5) + .12 * sin(dot(p, vec2(1.3, 2.)) * 3. - t * 2.);
 }
-// The relief forms out of flat cream: a front spreads from the bottom-right corner across the
-// hero (uGrow 0 to 1), and the cloth rises behind it.
-float formAt(vec2 p) {
-  float aspect = uRes.x / uRes.y;
-  float d = length(p - vec2(aspect, 0.)) / length(vec2(aspect, 1.)) + (fbm(p * 2.) - .5) * .18;
-  return smoothstep(uGrow * 1.45, uGrow * 1.45 - .4, d);
-}
-// Fold height: deep sculpted folds, shallower behind the text, finer and deeper where the fire is.
+// Fold height: broad, faint waves across the hero, fine deep folds where the fire is.
 float height(vec2 p, float t) {
-  float m = maskAt(p);
-  // sqrt(|sin|): rounded crests that meet in sharp creases, like pressed cloth.
-  float broad = sqrt(abs(sin(flow(p, t) * 7.)));
-  float fine = sqrt(abs(sin(fireFlow(p, t) * 11.)));
-  return (2. * mix(broad, fine, m * .85) - 1.) * formAt(p) * mix(.55, 1., smoothstep(.15, .85, edgeAt(p)));
+  return mix(.35 * sin(flow(p, t) * 14.), sin(fireFlow(p, t) * 38.), maskAt(p));
 }
 
 void main() {
@@ -62,46 +51,39 @@ void main() {
   vec2 p = vec2(uv.x * uRes.x / uRes.y, uv.y);
   float t = uTime * .06;
 
-  // Light the relief from the top left (slope by central differences).
+  // Light the folds from the top left (slope by central differences).
   float px = 1.5 / uRes.y;
-  float h = height(p, t);
   vec2 slope = vec2(height(p + vec2(px, 0.), t) - height(p - vec2(px, 0.), t),
                     height(p + vec2(0., px), t) - height(p - vec2(0., px), t)) / (2. * px);
-  vec3 n = normalize(vec3(-slope * .016, 1.));
-  vec3 L = normalize(vec3(-.5, .5, .6));
-  float diffuse = dot(n, L);
-  float spec = pow(max(dot(reflect(-L, n), vec3(0., 0., 1.)), 0.), 28.);
+  vec3 n = normalize(vec3(-slope * .012, 1.));
+  float light = dot(n, normalize(vec3(-.5, .5, .7)));
 
   float edge = edgeAt(p);
   float m = maskAt(p);
-  float formed = formAt(p);
   vec3 cream = vec3(.973, .941, .898);
-  // Warm shading, never grey: lit faces lift toward white, shaded faces fall into tan, and the
-  // bottoms of the folds sink a little deeper (cheap occlusion). A soft sheen rides the crests.
-  float shade = clamp(diffuse - .647, -.4, .25);
-  vec3 col = cream + shade * (shade > 0. ? vec3(.1) : vec3(.38, .46, .58));
-  col -= (.5 - .5 * h) * vec3(.05, .07, .1);
-  col += spec * .22 * formed;
+  // Warm shading, never grey: highlights lift toward white, shadows fall into a soft tan.
+  float shade = clamp(light - .703, -.22, .2);
+  vec3 col = cream + shade * (shade > 0. ? vec3(.12) : vec3(.42, .5, .62));
 
-  // Fire glows down in the deepest creases of the fine folds, flickering.
+  // Fire runs along some of the fine ribbons: a thin hot crest with a soft glow, flickering.
   float wf = fireFlow(p, t);
-  float lit = smoothstep(.28, .55, noise(vec2(wf * 7., 3.7)));
-  float crease = 1. - abs(sin(wf * 11.));
+  float lit = smoothstep(.28, .55, noise(vec2(wf * 9., 3.7)));
+  float band = .5 + .5 * sin(wf * 26. + 1.1);
   float flick = .65 + .7 * fbm(p * 5. + vec2(0., -uTime * .4));
-  float core = m * formed * lit * pow(crease, 30.) * flick;
-  float glow = m * formed * lit * pow(crease, 8.) * flick;
+  float core = m * lit * pow(band, 60.) * flick;
+  float glow = m * lit * pow(band, 10.) * flick;
   vec3 fireCol = mix(vec3(.93, .38, .05), vec3(1., .69, .07), smoothstep(.1, .5, core));
   fireCol = mix(fireCol, vec3(1., .96, .8), smoothstep(.55, 1., core));
-  col = mix(col, vec3(1., .6, .18), clamp(glow * .7, 0., 1.));
+  col = mix(col, vec3(1., .6, .18), clamp(glow * .8, 0., 1.));
   col = mix(col, fireCol, clamp(core * 1.6, 0., 1.));
 
   // Embers drifting up out of the fire.
   vec2 e = p * 18. - vec2(0., uTime * .25);
   vec2 id = floor(e);
-  float eh = hash(id);
+  float h = hash(id);
   vec2 off = (vec2(hash(id + 1.3), hash(id + 7.1)) - .5) * .7;
-  float spark = smoothstep(.05, 0., length(fract(e) - .5 - off)) * step(.82, eh);
-  spark *= smoothstep(.2, .75, edge) * formed * (.5 + .5 * sin(uTime * 3. + eh * 40.));
+  float spark = smoothstep(.05, 0., length(fract(e) - .5 - off)) * step(.82, h);
+  spark *= smoothstep(.2, .75, edge) * uGrow * (.5 + .5 * sin(uTime * 3. + h * 40.));
   col = mix(col, vec3(1., .74, .22), spark);
 
   o = vec4(col, 1.);
@@ -110,9 +92,9 @@ const VERT = `#version 300 es
 in vec2 a;
 void main() { gl_Position = vec4(a, 0., 1.); }`;
 
-// The field is soft, so it renders at four-fifths of the CSS resolution and is scaled up.
-const SCALE = 0.8;
-const GROW_MS = 2600;
+// The field is soft, so it renders at two-thirds of the CSS resolution and is scaled up.
+const SCALE = 0.66;
+const GROW_MS = 1800;
 
 /** The hero's backdrop: cream silk with fire in its folds along the bottom-right. After the opener
  *  the fire grows in, then it drifts slowly; with reduced motion it is drawn once, still. It only
