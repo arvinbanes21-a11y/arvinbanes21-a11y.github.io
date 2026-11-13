@@ -86,6 +86,7 @@ export default function WorkFolder() {
               {wide !== null && (
                 <Folder
                   label={label}
+                  labelOn="front"
                   color="#1f3d7a"
                   paperColor="#f8f0e5"
                   theme="dark"

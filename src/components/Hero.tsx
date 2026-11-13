@@ -100,9 +100,11 @@ export default function Hero() {
     };
     // Clip the cream copy to the panel: its four corners, from its centre, size and fixed rotation.
     const clipCopy = () => {
-      const panel = panelRef.current!.getBoundingClientRect();
-      const copy = copyRef.current!.getBoundingClientRect();
-      const half = panelRef.current!.offsetWidth / 2;
+      // Unmounting reverts the timeline, which updates once more after React has cleared the refs.
+      if (!panelRef.current || !copyRef.current) return;
+      const panel = panelRef.current.getBoundingClientRect();
+      const copy = copyRef.current.getBoundingClientRect();
+      const half = panelRef.current.offsetWidth / 2;
       const cx = panel.left + panel.width / 2 - copy.left;
       const cy = panel.top + panel.height / 2 - copy.top;
       const angle = (PANEL_ROTATE * Math.PI) / 180;
@@ -110,7 +112,7 @@ export default function Hero() {
       const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(
         ([u, v]) => `${cx + half * (u * cos - v * sin)}px ${cy + half * (u * sin + v * cos)}px`
       );
-      copyRef.current!.style.clipPath = `polygon(${corners.join(',')})`;
+      copyRef.current.style.clipPath = `polygon(${corners.join(',')})`;
     };
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -120,6 +122,7 @@ export default function Hero() {
         // On the timeline, not the trigger: this runs every scrub frame, so the turn and
         // the nav tone follow the smoothed panel rather than the raw scroll position.
         onUpdate: () => {
+          if (!sectionRef.current) return; // unmounting: see clipCopy
           const progress = tl.progress();
           turnRef.current = gsap.utils.clamp(0, 1, (progress - 0.2) / 0.6);
           clipCopy();
@@ -145,7 +148,7 @@ export default function Hero() {
       }
       return () => {
         ScrollTrigger.removeEventListener('refresh', clipCopy);
-        copyRef.current!.style.clipPath = '';
+        if (copyRef.current) copyRef.current.style.clipPath = '';
       };
     });
     // The signature is an entrance: it writes itself in, stays a moment, fades, then its space

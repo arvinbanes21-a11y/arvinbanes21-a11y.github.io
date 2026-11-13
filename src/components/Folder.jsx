@@ -768,6 +768,8 @@ const Folder = ({
   color = '#3d8bff',
   paperColor = '#ffffff',
   tabPosition = 'right',
+  // 'front' prints the label across the front flap (it turns with the flap); the tab keeps its size.
+  labelOn = 'tab',
   layout = 'spread',
   size = 1,
   openOn = 'click',
@@ -1867,7 +1869,7 @@ const Folder = ({
           <svg className="folder-back-rim" width={g.w} height={total} viewBox={`0 0 ${g.w} ${total}`}>
             <path className="folder-focus" d={shape} />
           </svg>
-          {label && (
+          {label && labelOn === 'tab' && (
             <span className="folder-tab-text" style={{ left: g.tabX, width: g.tabW }}>
               {label}
             </span>
@@ -1902,7 +1904,9 @@ const Folder = ({
         {book && <span ref={shadeRef} className="folder-layer folder-shade" aria-hidden="true" />}
 
         <div ref={frontRef} className="folder-layer folder-front" data-face="outer" aria-hidden="true">
-          <div className="folder-face folder-face-outer" />
+          <div className="folder-face folder-face-outer">
+            {label && labelOn === 'front' && <span className="folder-front-label">{label}</span>}
+          </div>
           {book && (
             <div className="folder-face folder-face-inner">
               <span className="folder-inner-gutter" />

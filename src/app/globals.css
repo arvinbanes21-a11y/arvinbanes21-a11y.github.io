@@ -318,3 +318,17 @@ html[data-nav-tone='navy'] .site-nav {
   outline: 3px solid #ffb012;
   outline-offset: 2px;
 }
+
+/* The folder's name, centred on its front flap (above the flap's glint layer). */
+.folder-front-label {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: calc(26px * var(--folder-scale));
+  color: var(--folder-tab-ink);
+}
