@@ -382,6 +382,7 @@ html[data-nav-tone='navy'] .site-nav {
    drop the edit's coloured edge. --w is how much of the rectangle's width the window shows: narrower
    when the post itself is narrow, so his head clears the username. Units are the image's pixels. */
 .post-frame,
+.post-body,
 .post-head {
   --x: 414;
   --y: 256;
@@ -391,6 +392,7 @@ html[data-nav-tone='navy'] .site-nav {
 /* Same width as the post's compact header in ProfilePost.tsx (the figure is the container). */
 @container (max-width: 539px) {
   .post-frame,
+  .post-body,
   .post-head {
     --w: 540;
   }

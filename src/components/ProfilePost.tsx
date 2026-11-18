@@ -9,6 +9,10 @@ const PHOTO = '/about-portrait.jpg';
 // Arvin's own pop-out edit: the photo as a rectangle with his head breaking out of the top, on a
 // transparent canvas. The window shows the rectangle; the head layer shows the head above it.
 const POPOUT = '/about-popout.png';
+// The person alone, cut from POPOUT at the same size, so CARPE DIEM can sit behind his body.
+const BODY = '/about-body.png';
+const LINES = ['CAR', 'PE_D', 'IEM'];
+const words = 'pointer-events-none absolute right-[3%] top-[5%] [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[-0.01em] text-[28cqw]';
 
 const store = {
   get: (k: string) => {
@@ -29,8 +33,8 @@ const store = {
 const icon = 'h-6 w-6 fill-none stroke-navy stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]';
 const press = 'transition-transform duration-150 ease-out active:scale-[0.88]';
 
-/** Arvin's photo as a working social post, after his reference: CARPE DIEM in gold behind it and his
- *  head breaking out over the top of the frame. Like, repost and save are remembered on the
+/** Arvin's photo as a working social post, after his reference: his head breaking out over the top
+ *  of the frame and CARPE DIEM in gold on the photo, behind his body. Like, repost and save are remembered on the
  *  visitor's device; share sends his Instagram link. Generic post chrome, no brand. */
 export default function ProfilePost() {
   const [liked, setLiked] = useState(false);
@@ -88,16 +92,7 @@ export default function ProfilePost() {
   };
 
   return (
-    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] pt-[33%] [container-type:inline-size] md:mx-0">
-      {/* CARPE DIEM behind the card, wider than it so the letters peek out */}
-      <p aria-hidden className="pointer-events-none absolute right-0 top-0 select-none text-right font-display uppercase leading-[0.82] tracking-[-0.01em] text-[#FFB012] text-[40cqw]">
-        CAR
-        <br />
-        PE_D
-        <br />
-        IEM
-      </p>
-
+    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] overflow-x-clip pt-[17%] [container-type:inline-size] md:mx-0">
       <div className="relative w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
         <div className="relative z-20 flex items-center gap-2 px-3 py-3 [@container(min-width:540px)]:gap-2.5 [@container(min-width:540px)]:px-3.5">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
@@ -131,6 +126,18 @@ export default function ProfilePost() {
               </svg>
             )}
           </div>
+          {/* CARPE DIEM on the photo, after his reference: solid gold behind his body, spilling past
+              the post's edge, and the same letters as outlines in front of him so they still read. */}
+          <p aria-hidden className={`${words} z-[5] text-[#FFB012]`}>
+            {LINES.map((l) => <span key={l} className="block">{l}</span>)}
+          </p>
+          <div aria-hidden className="post-body pointer-events-none absolute inset-0 z-[6] overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
+            <img src={BODY} alt="" width={1448} height={1086} draggable={false} className="post-photo" />
+          </div>
+          <p aria-hidden className={`${words} z-[7] text-transparent [-webkit-text-stroke:1.5px_#FFB012]`}>
+            {LINES.map((l) => <span key={l} className="block">{l}</span>)}
+          </p>
           <div aria-hidden className="post-head pointer-events-none absolute inset-0 z-30">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
             <img src={POPOUT} alt="" width={1448} height={1086} draggable={false} className="post-photo" />
