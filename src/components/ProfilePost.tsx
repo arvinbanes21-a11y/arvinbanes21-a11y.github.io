@@ -7,8 +7,9 @@ import { addComment, cleanComment, like, likeCount, listComments, postApiReady, 
 const HANDLE = 'aervinn_21';
 const PROFILE_URL = 'https://www.instagram.com/aervinn_21/';
 const PHOTO = '/about-portrait.jpg';
-// The cutout is the photo's top 560 rows with the background removed, so it lines up pixel for pixel.
-const CUTOUT = '/about-cutout.png';
+// Arvin's own pop-out edit: the photo as a rectangle with his head breaking out of the top, on a
+// transparent canvas. The window shows the rectangle; the head layer shows the head above it.
+const POPOUT = '/about-popout.png';
 const COOLDOWN_MS = 30_000;
 
 const store = {
@@ -167,10 +168,10 @@ export default function ProfilePost() {
       </p>
 
       <div className="relative w-full rounded-[16px] sm:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
-        <div className="relative z-20 flex items-center gap-2.5 px-3.5 py-3">
+        <div className="relative z-20 flex items-center gap-2 px-3 py-3 sm:gap-2.5 sm:px-3.5">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={PHOTO} alt="" width={720} height={1115} className="h-9 w-9 rounded-full object-cover object-[50%_30%] ring-2 ring-[#FFB012] ring-offset-2 ring-offset-white" />
+            <img src={PHOTO} alt="" width={720} height={1115} className="h-8 w-8 rounded-full object-cover sm:h-9 sm:w-9 object-[50%_30%] ring-2 ring-[#FFB012] ring-offset-2 ring-offset-white" />
           </a>
           <div className="min-w-0 flex-1 leading-tight">
             <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold hover:opacity-70">
@@ -190,18 +191,18 @@ export default function ProfilePost() {
 
         {/* The photo window, cut at the neck; the cutout above it lets his head rise out of the frame. */}
         <div className="relative">
-          <div onClick={onPhotoTap} className="relative aspect-square cursor-pointer select-none overflow-hidden bg-navy/5 [touch-action:manipulation]">
+          <div onClick={onPhotoTap} className="post-frame relative cursor-pointer select-none overflow-hidden bg-navy/5 [touch-action:manipulation]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={PHOTO} alt={`${profile.name} on a beach in Iloilo`} width={720} height={1115} draggable={false} className="post-photo" />
+            <img src={POPOUT} alt={`${profile.name} on a beach in Iloilo`} width={1448} height={1086} draggable={false} className="post-photo" />
             {pop > 0 && (
               <svg key={pop} viewBox="0 0 24 24" aria-hidden className="heart-pop absolute left-1/2 top-1/2 h-24 w-24 fill-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.3)]">
                 <path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.8 4.5 7.3 4.5c2 0 3.4 1.1 4.7 2.8 1.3-1.7 2.7-2.8 4.7-2.8 3.5 0 5.6 3.5 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z" />
               </svg>
             )}
           </div>
-          <div aria-hidden className="pointer-events-none absolute inset-0 z-30 [clip-path:inset(-200%_-30%_100%_-30%)]">
+          <div aria-hidden className="post-head pointer-events-none absolute inset-0 z-30">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={CUTOUT} alt="" width={720} height={560} draggable={false} className="post-photo [filter:drop-shadow(0_5px_5px_rgba(8,32,82,0.3))_drop-shadow(10px_18px_22px_rgba(8,32,82,0.22))]" />
+            <img src={POPOUT} alt="" width={1448} height={1086} draggable={false} className="post-photo [filter:drop-shadow(0_5px_5px_rgba(8,32,82,0.3))_drop-shadow(10px_18px_22px_rgba(8,32,82,0.22))]" />
           </div>
         </div>
 

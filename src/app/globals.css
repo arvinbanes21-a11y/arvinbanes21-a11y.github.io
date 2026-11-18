@@ -377,13 +377,35 @@ html[data-nav-tone='navy'] .site-nav {
   color: var(--folder-tab-ink);
 }
 
-/* The About post's photo and its cutout share this placement, so the head lines up as it rises out
-   of the frame: 150% wide, raised until the window's top edge sits at the neck. */
+/* The About post's photo window, cut from Arvin's pop-out image (public/about-popout.png, 1448x1086).
+   Its photo rectangle is opaque from x 411-1036, y 253-1027; the window starts 3px inside that to
+   drop the edit's coloured edge. --w is how much of the rectangle's width the window shows: narrower
+   on phones, so his head clears the username. Units below are the image's own pixels. */
+.post-frame,
+.post-head {
+  --x: 414;
+  --y: 256;
+  --w: 620;
+  --h: 769;
+}
+@media (max-width: 639px) {
+  .post-frame,
+  .post-head {
+    --w: 540;
+  }
+}
+.post-frame {
+  aspect-ratio: var(--w) / var(--h);
+}
+/* Only the head, above the window: x 622-796 of the image, so the rectangle's top edge never shows. */
+.post-head {
+  clip-path: inset(-60% calc((var(--x) + var(--w) - 796) / var(--w) * 100%) 100% calc((622 - var(--x)) / var(--w) * 100%));
+}
 .post-photo {
   position: absolute;
-  left: 0;
-  top: -92.7%;
-  width: 150%;
+  left: calc(var(--x) / var(--w) * -100%);
+  top: calc(var(--y) / var(--h) * -100%);
+  width: calc(1448 / var(--w) * 100%);
   max-width: none;
   height: auto;
 }
