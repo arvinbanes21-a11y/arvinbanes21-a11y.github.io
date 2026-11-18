@@ -9,6 +9,7 @@ const PHOTO = '/about-portrait.jpg';
 // Arvin's own pop-out edit: the photo as a rectangle with his head breaking out of the top, on a
 // transparent canvas. The window shows the rectangle; the head layer shows the head above it.
 const POPOUT = '/about-popout.png';
+const LINES = ['CAR', 'PE_D', 'IEM'];
 
 const store = {
   get: (k: string) => {
@@ -88,18 +89,27 @@ export default function ProfilePost() {
   };
 
   return (
-    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] pt-[33%] [container-type:inline-size] md:mx-0">
-      {/* CARPE DIEM behind the card, wider than it so the letters peek out */}
-      <p aria-hidden className="pointer-events-none absolute right-0 top-0 select-none text-right font-display uppercase leading-[0.82] tracking-[-0.01em] text-[#FFB012] text-[40cqw]">
-        CAR
-        <br />
-        PE_D
-        <br />
-        IEM
-      </p>
+    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] pt-[41%] [container-type:inline-size] md:mx-0">
+      {/* CARPE DIEM, left-aligned with the ABOUT heading: solid gold behind the post, and the same
+          letters again as gold outlines in front of the photo (under the header and his head). */}
+      {['fill', 'stroke'].map((kind) => (
+        <p
+          key={kind}
+          aria-hidden
+          className={`pointer-events-none absolute left-0 top-0 select-none font-display uppercase leading-[0.82] tracking-[-0.01em] text-[50cqw] ${
+            kind === 'fill' ? 'text-[#FFB012]' : 'z-10 text-transparent [-webkit-text-stroke:1.5px_#FFB012]'
+          }`}
+        >
+          {LINES.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </p>
+      ))}
 
       <div className="relative w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
-        <div className="relative z-20 flex items-center gap-2 px-3 py-3 [@container(min-width:540px)]:gap-2.5 [@container(min-width:540px)]:px-3.5">
+        <div className="relative z-20 flex items-center gap-2 rounded-t-[16px] bg-white px-3 py-3 [@container(min-width:540px)]:gap-2.5 [@container(min-width:540px)]:px-3.5">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
             <img src={PHOTO} alt="" width={720} height={1115} className="h-8 w-8 rounded-full object-cover [@container(min-width:540px)]:h-9 [@container(min-width:540px)]:w-9 object-[50%_30%] ring-2 ring-[#FFB012] ring-offset-2 ring-offset-white" />
