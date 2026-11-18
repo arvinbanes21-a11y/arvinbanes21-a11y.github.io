@@ -12,7 +12,7 @@ const POPOUT = '/about-popout.png';
 // The person alone, cut from POPOUT at the same size, so CARPE DIEM can sit behind his body.
 const BODY = '/about-body.png';
 const LINES = ['CAR', 'PE_D', 'IEM'];
-const words = 'pointer-events-none absolute right-[3%] top-[5%] [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[-0.01em] text-[28cqw]';
+const words = 'pointer-events-none absolute right-[3%] top-[4%] bottom-[4%] flex flex-col items-end justify-between [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[-0.01em] text-[28cqw]';
 
 const store = {
   get: (k: string) => {
