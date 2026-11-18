@@ -46,6 +46,8 @@ export interface Cert {
   issuer: string;
   date: string;
   url?: string;
+  /** A light preview of the certificate that pops up on hover. */
+  image?: string;
 }
 
 export const profile: Profile = {
@@ -192,16 +194,18 @@ export const timeline: TimelineItem[] = [
 ];
 
 export const certs: Cert[] = [
-  { title: 'Networking Basics', issuer: 'Cisco Networking Academy', date: 'September 2026', url: '/certs/networking-basics.pdf' },
-  { title: 'Introduction to Data Science', issuer: 'Cisco Networking Academy', date: 'August 2026', url: '/certs/intro-to-data-science.pdf' },
-  { title: 'JavaScript Essentials 1', issuer: 'Cisco Networking Academy', date: 'August 2026', url: '/certs/javascript-essentials-1.pdf' },
+  { title: 'Cloud Computing Fundamentals', issuer: 'Simplilearn SkillUp', date: 'November 2026', url: '/certs/cloud-computing-fundamentals.pdf', image: '/certs/cloud-computing-fundamentals.jpg' },
+  { title: 'Introduction to Cybersecurity', issuer: 'Cisco Networking Academy', date: 'September 2026', url: '/certs/intro-to-cybersecurity.pdf', image: '/certs/intro-to-cybersecurity.jpg' },
+  { title: 'Networking Basics', issuer: 'Cisco Networking Academy', date: 'September 2026', url: '/certs/networking-basics.pdf', image: '/certs/networking-basics.jpg' },
+  { title: 'Introduction to Data Science', issuer: 'Cisco Networking Academy', date: 'August 2026', url: '/certs/intro-to-data-science.pdf', image: '/certs/intro-to-data-science.jpg' },
+  { title: 'JavaScript Essentials 1', issuer: 'Cisco Networking Academy', date: 'August 2026', url: '/certs/javascript-essentials-1.pdf', image: '/certs/javascript-essentials-1.jpg' },
   { title: 'Computer Systems Servicing NC II', issuer: 'TESDA', date: 'June 2023' },
 ];
 
 export const skillCategories: { category: string; skills: string[] }[] = [
   { category: 'Building with AI', skills: ['Prompt engineering', 'AI-assisted development (Claude Code)', 'Reviewing and testing AI-written code'] },
   { category: 'Building and shipping', skills: ['Next.js / React', 'Java', 'Flutter (thesis, in progress)', 'AI API integration', 'Git and GitHub', 'Deployment (Netlify, GitHub Pages)'] },
-  { category: 'Certified foundations', skills: ['Networking Basics (Cisco)', 'Data Science Fundamentals (Cisco)', 'JavaScript Essentials (Cisco)', 'Computer Systems Servicing (TESDA NC II)'] },
+  { category: 'Certified foundations', skills: ['Cloud Computing (Simplilearn)', 'Cybersecurity (Cisco)', 'Networking Basics (Cisco)', 'Data Science Fundamentals (Cisco)', 'JavaScript Essentials (Cisco)', 'Computer Systems Servicing (TESDA NC II)'] },
   { category: 'Research and teamwork', skills: ['AR and computer vision (thesis research)', 'Thesis group leadership', 'Team collaboration (capstone group)'] },
 ];
 
