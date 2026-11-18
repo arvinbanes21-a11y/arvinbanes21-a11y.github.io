@@ -92,7 +92,7 @@ export default function ProfilePost() {
   };
 
   return (
-    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] overflow-x-clip pt-[17%] [container-type:inline-size] md:mx-0">
+    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] pt-[17%] [container-type:inline-size] md:mx-0">
       <div className="relative w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
         <div className="relative z-20 flex items-center gap-2 px-3 py-3 [@container(min-width:540px)]:gap-2.5 [@container(min-width:540px)]:px-3.5">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
