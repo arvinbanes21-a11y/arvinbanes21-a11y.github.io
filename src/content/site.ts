@@ -53,14 +53,14 @@ export const profile: Profile = {
   headline: 'I design and ship AI-powered web & mobile apps.',
   currently: 'Currently building an AR food-portion app for my thesis.',
   bio: [
-    "Hi! I'm a Computer Science student who loves turning ideas into apps people actually enjoy using. I've built web and mobile apps, AI-powered study tools, a class scheduling system, and an online tutoring platform. Right now I'm researching how to estimate food portions from a single photo using AR and computer vision.",
-    "I like being part of the whole journey: sketching the idea, designing the screens, connecting the APIs and databases, and adding the smart features at the end. Along the way I picked up data science and cybersecurity too, because I'm curious about how things work under the hood.",
-    'What I care about most: building things that work well, look good, and feel easy to use.',
+    "Hi, I'm Arvin! I'm a Computer Science student at the University of San Agustin in Iloilo, and I enjoy building apps from start to finish: sketching the idea, designing the screens, and wiring up the database behind them.",
+    "I'm still learning, and I learn best by making real things. So far that's a peer tutoring platform, an AI quiz maker, a game with my team, and Sally, an offline point-of-sale app for sari-sari stores. Right now I'm leading my thesis on estimating food portions from a single photo with AR and computer vision.",
+    "I care about making things that work well, look good, and feel easy to use. If you have an idea, I'd love to hear it.",
   ],
   services: [
     'Web apps for your business or idea',
     'Offline-first tools for small shops',
-    'AI features for your business: smart search, quizzes, assistants',
+    'AI integrations for your business',
   ],
   portraitUrl: '/profile-light.png',
   resumeUrl: '/resume.pdf',
