@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test src/content/site.test.ts src/lib/intro.test.ts"
+    "test": "node --test src/content/site.test.ts src/lib/intro.test.ts src/lib/postApi.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
