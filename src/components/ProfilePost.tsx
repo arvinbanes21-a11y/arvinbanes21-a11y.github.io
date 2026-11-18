@@ -27,6 +27,20 @@ const store = {
   },
 };
 
+// Until the database is set up, comments are kept on the visitor's own device so the box still works.
+const localComments = (): PostComment[] => {
+  try {
+    return JSON.parse(store.get('post-comments') ?? '[]');
+  } catch {
+    return [];
+  }
+};
+function saveLocal(name: string, body: string): PostComment {
+  const c = { id: Date.now(), name, body, created_at: new Date().toISOString() };
+  store.set('post-comments', JSON.stringify([...localComments(), c].slice(-50)));
+  return c;
+}
+
 function visitorId() {
   let id = store.get('post-visitor');
   if (!id) store.set('post-visitor', (id = crypto.randomUUID()));
@@ -54,13 +68,20 @@ export default function ProfilePost() {
   const lastTap = useRef(0);
   const lastPost = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+
+  // The comment icon opens the comments and puts the cursor in the box, or in the name field first.
+  const startComment = () => {
+    setOpen(true);
+    (knownName || name.trim() ? input : nameInput).current?.focus();
+  };
 
   useEffect(() => {
     setLiked(store.get('post-liked') === '1');
     setSaved(store.get('post-saved') === '1');
     setName(store.get('post-name') ?? '');
     setKnownName(Boolean(store.get('post-name')));
-    if (!postApiReady) return;
+    if (!postApiReady) return setComments(localComments());
     likeCount().then(setLikes, () => {});
     listComments().then(setComments, () => {});
   }, []);
@@ -113,7 +134,7 @@ export default function ProfilePost() {
     if (wait > 0) return setStatus(`Wait ${Math.ceil(wait / 1000)}s before posting again`);
     setStatus('Posting…');
     try {
-      const saved = await addComment(comment.name, comment.body);
+      const saved = postApiReady ? await addComment(comment.name, comment.body) : saveLocal(comment.name, comment.body);
       lastPost.current = Date.now();
       store.set('post-name', comment.name);
       setKnownName(true);
@@ -145,7 +166,7 @@ export default function ProfilePost() {
         IEM
       </p>
 
-      <div className="relative w-full rounded-[16px] sm:w-[86%] bg-white shadow-[0_24px_50px_-16px_rgba(8,32,82,0.32)]">
+      <div className="relative w-full rounded-[16px] sm:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
         <div className="relative z-20 flex items-center gap-2.5 px-3.5 py-3">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
@@ -180,7 +201,7 @@ export default function ProfilePost() {
           </div>
           <div aria-hidden className="pointer-events-none absolute inset-0 z-30 [clip-path:inset(-200%_-30%_100%_-30%)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={CUTOUT} alt="" width={720} height={560} draggable={false} className="post-photo" />
+            <img src={CUTOUT} alt="" width={720} height={560} draggable={false} className="post-photo [filter:drop-shadow(0_5px_5px_rgba(8,32,82,0.3))_drop-shadow(10px_18px_22px_rgba(8,32,82,0.22))]" />
           </div>
         </div>
 
@@ -189,11 +210,9 @@ export default function ProfilePost() {
             <button type="button" onClick={() => toggleLike()} aria-label={liked ? 'Unlike' : 'Like'} aria-pressed={liked} className={press}>
               <svg viewBox="0 0 24 24" className={`${icon} ${liked ? '!fill-[#ed4956] !stroke-[#ed4956]' : ''}`}><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.8 4.5 7.3 4.5c2 0 3.4 1.1 4.7 2.8 1.3-1.7 2.7-2.8 4.7-2.8 3.5 0 5.6 3.5 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z" /></svg>
             </button>
-            {postApiReady && (
-              <button type="button" onClick={() => input.current?.focus()} aria-label="Comment" className={press}>
-                <svg viewBox="0 0 24 24" className={icon}><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z" /></svg>
-              </button>
-            )}
+            <button type="button" onClick={startComment} aria-label="Comment" className={press}>
+              <svg viewBox="0 0 24 24" className={icon}><path d="M20.5 11.6a8.4 8.4 0 0 1-12.4 7.4L3.5 20.5l1.5-4.4A8.4 8.4 0 1 1 20.5 11.6z" /></svg>
+            </button>
             <button type="button" onClick={share} aria-label="Share" className={press}>
               <svg viewBox="0 0 24 24" className={icon}><path d="M21.5 3 10 13.5M21.5 3l-7 18-4.5-7.5L2.5 9z" /></svg>
             </button>
@@ -209,8 +228,6 @@ export default function ProfilePost() {
             <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold">{HANDLE}</a> Recharging before the next build.
           </p>
 
-          {postApiReady && (
-            <>
               {comments.length > 2 && (
                 <button type="button" onClick={() => setOpen(!open)} className="mt-1 text-[13px] text-navy/55">
                   {open ? 'Hide comments' : `View all ${comments.length} comments`}
@@ -228,15 +245,13 @@ export default function ProfilePost() {
               <form onSubmit={submit} className="mt-3 border-t border-navy/10 pt-3">
                 <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
                 {!knownName && (
-                  <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Your name" aria-label="Your name" className="mb-2 w-full bg-transparent text-[13px] outline-none placeholder:text-navy/40" />
+                  <input ref={nameInput} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Your name" aria-label="Your name" className="mb-2 w-full bg-transparent text-[13px] outline-none placeholder:text-navy/40" />
                 )}
                 <div className="flex items-center gap-2">
                   <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Add a comment…" aria-label="Add a comment" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-navy/40" />
                   <button type="submit" disabled={!text.trim()} className="text-[13px] font-semibold text-[#3897f0] disabled:opacity-40">Post</button>
                 </div>
               </form>
-            </>
-          )}
           <p className="mt-2 text-[10px] uppercase tracking-[0.06em] text-navy/50" aria-live="polite">{status || 'November 2026'}</p>
         </div>
       </div>
