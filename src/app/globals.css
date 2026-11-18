@@ -400,14 +400,26 @@ html[data-nav-tone='navy'] .site-nav {
 .post-frame {
   aspect-ratio: var(--w) / var(--h);
 }
+/* The post is pinned beside the About text (About.tsx), so the whole post has to fit on screen: on
+   short screens the photo trims from the bottom. 76px pinned top + 16px gap, 17cqw head room,
+   185px post header and actions. */
+@media (min-width: 768px) {
+  .post-frame {
+    /* A set width, or the aspect ratio would shrink the width along with the height. */
+    width: 100%;
+    max-height: calc(100dvh - 92px - 17cqw - 185px);
+  }
+}
 /* Only the head, above the window: x 622-796 of the image, so the rectangle's top edge never shows. */
 .post-head {
-  clip-path: inset(-60% calc((var(--x) + var(--w) - 796) / var(--w) * 100%) 100% calc((622 - var(--x)) / var(--w) * 100%));
+  clip-path: inset(-200% calc((var(--x) + var(--w) - 796) / var(--w) * 100%) 100% calc((622 - var(--x)) / var(--w) * 100%));
 }
 .post-photo {
   position: absolute;
   left: calc(var(--x) / var(--w) * -100%);
-  top: calc(var(--y) / var(--h) * -100%);
+  top: 0;
+  /* Margins resolve against width, so the photo stays put when a short screen trims the window's height. */
+  margin-top: calc(var(--y) / var(--w) * -100%);
   width: calc(1448 / var(--w) * 100%);
   max-width: none;
   height: auto;

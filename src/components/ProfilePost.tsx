@@ -12,7 +12,9 @@ const POPOUT = '/about-popout.png';
 // The person alone, cut from POPOUT at the same size, so CARPE DIEM can sit behind his body.
 const BODY = '/about-body.png';
 const LINES = ['CAR', 'PE_D', 'IEM'];
-const words = 'pointer-events-none absolute right-[3%] top-[4%] bottom-[4%] flex flex-col items-end justify-between [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[-0.01em] text-[28cqw]';
+const words = 'pointer-events-none absolute right-[3%] top-[4%] bottom-[4%] flex flex-col items-end justify-between [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[-0.01em] text-[28cqw] md:text-[min(28cqw,calc((100dvh_-_277px_-_17cqw)*0.34))]';
+// On desktop the words also shrink with the photo when a short screen trims it (globals.css .post-frame),
+// so the three lines always fit inside it.
 
 const store = {
   get: (k: string) => {
@@ -92,8 +94,8 @@ export default function ProfilePost() {
   };
 
   return (
-    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto w-full max-w-[560px] pt-[17%] [container-type:inline-size] md:mx-0">
-      <div className="relative w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
+    <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto flow-root w-full max-w-[560px] [container-type:inline-size] md:mx-0 md:max-w-[min(560px,max(340px,calc((100dvh_-_92px)*0.7)))]">
+      <div className="relative mt-[17cqw] w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
         <div className="relative z-20 flex items-center gap-2 px-3 py-3 [@container(min-width:540px)]:gap-2.5 [@container(min-width:540px)]:px-3.5">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}

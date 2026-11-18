@@ -6,9 +6,10 @@ export default function About() {
   return (
     <section id="about" data-tone="cream" className="pb-24 pt-40">
       <div className="mx-auto grid max-w-[1200px] gap-12 px-4 md:grid-cols-[1.05fr_1fr] md:px-10">
-        <div className="self-start md:[@media(min-height:1000px)]:sticky md:top-28">
+        <div>
           <h2 data-intro="view" className="font-display uppercase text-[clamp(44px,7vw,88px)] leading-none tracking-[-0.02em]">About</h2>
-          <div className="mt-8">
+          {/* Pinned below the nav until the About section ends; ProfilePost sizes itself to fit the screen. */}
+          <div className="mt-8 md:sticky md:top-[76px]">
             <ProfilePost />
           </div>
         </div>
