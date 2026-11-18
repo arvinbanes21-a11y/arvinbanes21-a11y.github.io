@@ -59,8 +59,8 @@ export const profile: Profile = {
   ],
   services: [
     'Web apps for your business or idea',
-    'Mobile apps (Flutter)',
-    'AI features: smart search, quizzes, assistants',
+    'Offline-first tools for small shops',
+    'AI features for your business: smart search, quizzes, assistants',
   ],
   portraitUrl: '/profile-light.png',
   resumeUrl: '/resume.pdf',
