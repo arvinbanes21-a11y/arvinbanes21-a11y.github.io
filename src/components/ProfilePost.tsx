@@ -201,7 +201,7 @@ export default function ProfilePost() {
           </div>
           <div aria-hidden className="pointer-events-none absolute inset-0 z-30 [clip-path:inset(-200%_-30%_100%_-30%)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={CUTOUT} alt="" width={720} height={560} draggable={false} className="post-photo [filter:drop-shadow(0_5px_5px_rgba(8,32,82,0.3))_drop-shadow(10px_18px_22px_rgba(8,32,82,0.22))]" />
+            <img src={CUTOUT} alt="" width={720} height={560} draggable={false} className="post-photo post-cutout" />
           </div>
         </div>
 
