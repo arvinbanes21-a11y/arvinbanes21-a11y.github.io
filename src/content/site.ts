@@ -151,6 +151,25 @@ export const projects: Project[] = [
     built: 'A financial analytics and portfolio tracking app with real-time asset valuation charts, transaction history, and PayMongo payment integration.',
     result: 'One place to see what a portfolio is worth and how it got there.',
   },
+  {
+    slug: 'warlords-uprising',
+    category: 'game',
+    title: 'Warlords: Uprising',
+    outcome: 'A strategy auto-battler: buy troops, build defenses, then watch the battle play out.',
+    role: 'Creator and developer',
+    year: '2026',
+    stack: ['Phaser 3', 'Vite', 'Cloudflare Workers'],
+    coverImage: '/projects/warlords-cover.jpg',
+    images: [
+      'https://warlords-site.warlords-uprising.workers.dev/img/shots/thunder-strike.jpg',
+      'https://warlords-site.warlords-uprising.workers.dev/img/shots/ice-man.jpg',
+      'https://warlords-site.warlords-uprising.workers.dev/img/shots/battle-report.jpg',
+    ],
+    problem: 'I wanted a strategy game where the plan wins the fight, not fast clicking, and that two friends can play in any browser with nothing to install.',
+    built: 'A 2D strategy auto-battler for desktop and mobile web browsers, where two players buy troops, build defenses, and position their armies before the battle plays out on its own.',
+    result: 'Live and free in the browser, with a best-of-3 duel, a nine-battle campaign, and online matches against a friend by room code.',
+    liveUrl: 'https://warlords-site.warlords-uprising.workers.dev/',
+  },
 ];
 
 export const timeline: TimelineItem[] = [
