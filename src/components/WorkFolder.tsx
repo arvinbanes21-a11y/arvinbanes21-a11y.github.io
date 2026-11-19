@@ -160,13 +160,9 @@ export default function WorkFolder({ heading }: { heading: ReactNode }) {
               {p.role} · {p.year}
             </p>
             <p className="mt-1 text-sm text-cream/50">{p.stack.join(', ')}</p>
-            {p.category === 'game' && p.liveUrl ? (
+            {p.category === 'game' && p.liveUrl && (
               <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="link-underline mt-6 inline-block text-sm font-semibold">
                 Visit the site →
-              </a>
-            ) : (
-              <a href={`/work/${p.slug}/`} className="link-underline mt-6 inline-block text-sm font-semibold">
-                View case study →
               </a>
             )}
           </div>
