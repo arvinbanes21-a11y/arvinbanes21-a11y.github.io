@@ -1,0 +1,38 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "portfolio-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "redesign-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4173",
+        "--directory",
+        "/private/tmp/claude-501/-Users-arvinf-banes-Desktop-Personal-Portfolio/c63eeff7-e219-4daa-b3e0-9f77af52a152/scratchpad/preview"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "portfolio-out",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4174",
+        "--directory",
+        "out"
+      ],
+      "port": 4174
+    }
+  ]
+}
