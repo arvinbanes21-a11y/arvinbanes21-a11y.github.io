@@ -88,11 +88,11 @@ export default function ProfilePost() {
 
   return (
     <figure aria-label={`Photo of ${profile.name}`} className="relative mx-auto flow-root w-full max-w-[560px] [container-type:inline-size] md:mx-0 md:max-w-[min(560px,max(340px,calc((100dvh_-_92px)*0.7)))]">
-      <div className="relative mt-[17cqw] w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)]">
+      <div className="relative mt-[17cqw] w-full rounded-[16px] [@container(min-width:540px)]:w-[86%] bg-white shadow-[0_1px_2px_rgba(8,32,82,0.08),0_12px_24px_-8px_rgba(8,32,82,0.18),0_44px_70px_-22px_rgba(8,32,82,0.38)] dark:bg-[#0B1733] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),0_12px_24px_-8px_rgba(0,0,0,0.4),0_44px_70px_-22px_rgba(0,0,0,0.6)]">
         <div className="relative z-20 flex items-center gap-2 px-3 py-3 [@container(min-width:540px)]:gap-2.5 [@container(min-width:540px)]:px-3.5">
           <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${HANDLE} on Instagram`} className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={PHOTO} alt="" width={720} height={1115} className="h-8 w-8 rounded-full object-cover [@container(min-width:540px)]:h-9 [@container(min-width:540px)]:w-9 object-[50%_30%] ring-2 ring-[#FFB012] ring-offset-2 ring-offset-white" />
+            <img src={PHOTO} alt="" width={720} height={1115} className="h-8 w-8 rounded-full object-cover [@container(min-width:540px)]:h-9 [@container(min-width:540px)]:w-9 object-[50%_30%] ring-2 ring-[#FFB012] ring-offset-2 ring-offset-white dark:ring-offset-[#0B1733]" />
           </a>
           <div className="min-w-0 flex-1 leading-tight">
             <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold hover:opacity-70">

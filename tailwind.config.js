@@ -1,4 +1,5 @@
 module.exports = {
+  darkMode: "class",
   content: [
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -6,8 +7,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        cream: "#F8F0E5",
-        navy: "#082052",
+        // Variables, so dark mode can swap them (globals.css).
+        cream: "rgb(var(--cream-rgb) / <alpha-value>)",
+        navy: "rgb(var(--navy-rgb) / <alpha-value>)",
       },
       fontFamily: {
         display: ["var(--font-display)", "Impact", "sans-serif"],

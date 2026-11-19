@@ -8,7 +8,7 @@ export default function DiagonalEdge({ to }: { to: Tone }) {
   return (
     <div
       aria-hidden
-      className={`breathe-tilt pointer-events-none absolute -bottom-16 left-[-20%] z-[1] h-40 w-[140%] ${to === 'cream' ? 'bg-cream' : 'bg-navy'}`}
+      className={`breathe-tilt pointer-events-none absolute -bottom-16 left-[-20%] z-[1] h-40 w-[140%] ${to === 'cream' ? 'tone-page bg-cream' : 'tone-fixed bg-navy'}`}
     />
   );
 }

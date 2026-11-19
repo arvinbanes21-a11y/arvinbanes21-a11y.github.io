@@ -192,7 +192,7 @@ export default function Splash({ target, onDone }: { target: RefObject<HTMLEleme
   }, [target]);
 
   return (
-    <div ref={rootRef} aria-hidden className="splash-screen pointer-events-none fixed inset-0 z-[55] overflow-hidden bg-navy text-cream">
+    <div ref={rootRef} aria-hidden className="splash-screen tone-fixed pointer-events-none fixed inset-0 z-[55] overflow-hidden bg-navy text-cream">
       {[0, 1].map((i) => (
         <p
           key={i}

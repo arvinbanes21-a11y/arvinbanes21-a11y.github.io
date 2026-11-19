@@ -17,10 +17,11 @@ export const metadata: Metadata = {
   description: profile.headline,
 };
 
-// Runs before the first paint: `js` lets the intros hide what they are about to bring in, and
+// Runs before the first paint: `dark` restores the visitor's dark mode (the nav toggle) without a
+// flash of the light page, `js` lets the intros hide what they are about to bring in, and
 // `splash` arms the opener, only on the home page from the top with motion allowed. The opener
 // ends at the top of the page, so a reload doesn't restore the old scroll position under it.
-const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');if(location.pathname==='/'&&!location.hash&&matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('splash');history.scrollRestoration='manual'}})()`;
+const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('theme')==='dark')d.classList.add('dark')}catch(e){}if(location.pathname==='/'&&!location.hash&&matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('splash');history.scrollRestoration='manual'}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

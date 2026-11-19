@@ -255,7 +255,7 @@ export default function Hero() {
         <div
           ref={panelRef}
           aria-hidden
-          className="pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
+          className="tone-fixed pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
         />
         {/* No z-index on the grid or the text wrapper: the navy text stays under the sweeping panel,
             the cream copy and the card above it. */}
@@ -265,7 +265,7 @@ export default function Hero() {
             <div
               ref={copyRef}
               aria-hidden
-              className="pointer-events-none absolute inset-0 z-[2] text-cream [clip-path:inset(50%)]"
+              className="tone-fixed pointer-events-none absolute inset-0 z-[2] text-cream [clip-path:inset(50%)]"
             >
               <HeroText inverse />
             </div>
