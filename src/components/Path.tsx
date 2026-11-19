@@ -14,18 +14,20 @@ export default function Path() {
 
   const anchor = useRef<HTMLElement | null>(null);
 
-  // Pointing at a cert pops up its image, held still just above that cert (below it when there
-  // is no room above). Mouse only; a tap opens the PDF. Positioned directly, no React state.
+  // Pointing at a cert pops up its image, held still and centered over that cert's text. Mouse
+  // only; a tap opens the PDF. Positioned directly, no React state.
   const place = () => {
     const el = preview.current, li = anchor.current;
     if (!el || !li) return;
-    const r = li.getBoundingClientRect();
-    const tall = (el.firstElementChild as HTMLElement).offsetHeight || 280;
-    const below = r.top < tall + 76;
-    const x = Math.min(Math.max(r.left + r.width / 2, 182), window.innerWidth - 182);
-    el.style.translate = `${x}px ${below ? r.bottom : r.top}px`;
-    if (below) el.dataset.below = '';
-    else delete el.dataset.below;
+    // The text's own box (title and issuer line), not the full-width row.
+    const text = Array.from(li.children, (c) => c.getBoundingClientRect());
+    const left = Math.min(...text.map((r) => r.left)), right = Math.max(...text.map((r) => r.right));
+    const top = Math.min(...text.map((r) => r.top)), bottom = Math.max(...text.map((r) => r.bottom));
+    const half = ((el.firstElementChild as HTMLElement).offsetHeight || 280) / 2;
+    // Kept on screen: clear of the 64px nav and the bottom edge.
+    const x = Math.min(Math.max((left + right) / 2, 182), window.innerWidth - 182);
+    const y = Math.min(Math.max((top + bottom) / 2, 72 + half), window.innerHeight - 8 - half);
+    el.style.translate = `${x}px ${y}px`;
   };
   const show = (cert: Cert) => (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !cert.image || !preview.current || !previewImg.current) return;
@@ -107,7 +109,7 @@ export default function Path() {
       </div>
 
       <div ref={preview} aria-hidden className="group pointer-events-none fixed left-0 top-0 z-50">
-        <div className="w-[340px] -translate-x-1/2 -translate-y-[calc(100%+8px)] group-data-[below]:translate-y-2">
+        <div className="w-[340px] -translate-x-1/2 -translate-y-1/2">
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, src set on hover */}
           <img
             ref={previewImg}
@@ -116,7 +118,7 @@ export default function Path() {
             alt=""
             width={960}
             height={741}
-            className="mx-auto h-auto max-h-[min(440px,60vh)] w-auto max-w-full origin-bottom scale-95 rounded-lg opacity-0 shadow-[0_2px_6px_rgba(8,32,82,0.12),0_24px_48px_-12px_rgba(8,32,82,0.35)] ring-1 ring-navy/10 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[below]:origin-top group-data-[on]:scale-100 group-data-[on]:opacity-100 motion-reduce:scale-100"
+            className="mx-auto h-auto max-h-[min(440px,60vh)] w-auto max-w-full scale-95 rounded-lg opacity-0 shadow-[0_2px_6px_rgba(8,32,82,0.12),0_24px_48px_-12px_rgba(8,32,82,0.35)] ring-1 ring-navy/10 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[on]:scale-100 group-data-[on]:opacity-100 motion-reduce:scale-100"
           />
         </div>
       </div>
