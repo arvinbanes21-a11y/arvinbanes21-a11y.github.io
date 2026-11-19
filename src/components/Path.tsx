@@ -20,7 +20,8 @@ export default function Path() {
     const x = Math.min(Math.max(e.clientX, 182), window.innerWidth - 182);
     el.style.translate = `${x}px ${e.clientY}px`;
     // Too near the top of the screen to fit above the cursor: show it below instead.
-    if (e.clientY < 300) el.dataset.below = '';
+    const tall = (el.firstElementChild as HTMLElement).offsetHeight || 280;
+    if (e.clientY < tall + 40) el.dataset.below = '';
     else delete el.dataset.below;
   };
   const show = (cert: Cert) => (e: React.PointerEvent) => {
@@ -102,7 +103,7 @@ export default function Path() {
             alt=""
             width={960}
             height={741}
-            className="h-auto w-full origin-bottom scale-95 rounded-lg opacity-0 shadow-[0_2px_6px_rgba(8,32,82,0.12),0_24px_48px_-12px_rgba(8,32,82,0.35)] ring-1 ring-navy/10 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[below]:origin-top group-data-[on]:scale-100 group-data-[on]:opacity-100 motion-reduce:scale-100"
+            className="mx-auto h-auto max-h-[min(440px,60vh)] w-auto max-w-full origin-bottom scale-95 rounded-lg opacity-0 shadow-[0_2px_6px_rgba(8,32,82,0.12),0_24px_48px_-12px_rgba(8,32,82,0.35)] ring-1 ring-navy/10 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[below]:origin-top group-data-[on]:scale-100 group-data-[on]:opacity-100 motion-reduce:scale-100"
           />
         </div>
       </div>

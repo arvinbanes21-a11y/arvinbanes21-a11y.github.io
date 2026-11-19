@@ -23,3 +23,6 @@ const inPublic = (path: string) => existsSync(new URL(`../../public${path}`, imp
 test('every linked cert has a preview image, and both files exist', () => {
   for (const c of certs.filter(c => c.url)) assert.ok(c.image && inPublic(c.url!) && inPublic(c.image), c.title);
 });
+test('every cert preview image exists', () => {
+  for (const c of certs.filter(c => c.image)) assert.ok(inPublic(c.image!), c.title);
+});
