@@ -9,10 +9,14 @@ const PHOTO = '/about-portrait.jpg';
 // Arvin's own pop-out edit: the photo as a rectangle with his head breaking out of the top, on a
 // transparent canvas. The window shows the rectangle; the head layer shows the head above it.
 const POPOUT = '/about-popout.png';
-// The person alone, cut from POPOUT at the same size, so CARPE DIEM can sit behind his body.
+// The person alone, cut from POPOUT at the same size, so the binary can sit behind his body.
 const BODY = '/about-body.png';
-const LINES = ['CAR', 'PE_D', 'IEM'];
-const words = 'pointer-events-none absolute right-[3%] top-[4%] bottom-[4%] flex flex-col items-end justify-between [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[-0.01em] text-[28cqw] md:text-[min(28cqw,calc((100dvh_-_277px_-_17cqw)*0.34))]';
+// GODSPEED in binary, one letter (8 bits) per row: an 8 by 8 block.
+const LINES = Array.from('GODSPEED').map((c) => c.charCodeAt(0).toString(2).padStart(8, '0'));
+// Anton's 1 is narrower than its 0 and it has no equal-width digits, so each digit gets a cell
+// as wide as a 0: the rows line up into a true square.
+const digit = 'inline-block w-[0.54em] text-center';
+const words = 'pointer-events-none absolute right-[3%] top-[4%] bottom-[4%] flex flex-col items-end justify-between [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[0.02em] text-[12cqw] md:text-[min(12cqw,calc((100dvh_-_277px_-_17cqw)*0.13))]';
 // On desktop the words also shrink with the photo when a short screen trims it (globals.css .post-frame),
 // so the three lines always fit inside it.
 
@@ -36,7 +40,7 @@ const icon = 'h-6 w-6 fill-none stroke-navy stroke-[1.8] [stroke-linecap:round] 
 const press = 'transition-transform duration-150 ease-out active:scale-[0.88]';
 
 /** Arvin's photo as a working social post, after his reference: his head breaking out over the top
- *  of the frame and CARPE DIEM in gold on the photo, behind his body. Like, repost and save are remembered on the
+ *  of the frame and GODSPEED in gold binary on the photo, behind his body. Like, repost and save are remembered on the
  *  visitor's device; share sends his Instagram link. Generic post chrome, no brand. */
 export default function ProfilePost() {
   const [liked, setLiked] = useState(false);
@@ -128,17 +132,17 @@ export default function ProfilePost() {
               </svg>
             )}
           </div>
-          {/* CARPE DIEM on the photo, after his reference: solid gold behind his body, spilling past
+          {/* GODSPEED in binary on the photo, after his reference: solid gold behind his body, spilling past
               the post's edge, and the same letters as outlines in front of him so they still read. */}
           <p aria-hidden className={`${words} z-[5] text-[#FFB012]`}>
-            {LINES.map((l) => <span key={l} className="block">{l}</span>)}
+            {LINES.map((l, i) => <span key={i} className="block">{Array.from(l, (d, j) => <span key={j} className={digit}>{d}</span>)}</span>)}
           </p>
           <div aria-hidden className="post-body pointer-events-none absolute inset-0 z-[6] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
             <img src={BODY} alt="" width={1448} height={1086} draggable={false} className="post-photo" />
           </div>
           <p aria-hidden className={`${words} z-[7] text-transparent [-webkit-text-stroke:1.5px_#FFB012]`}>
-            {LINES.map((l) => <span key={l} className="block">{l}</span>)}
+            {LINES.map((l, i) => <span key={i} className="block">{Array.from(l, (d, j) => <span key={j} className={digit}>{d}</span>)}</span>)}
           </p>
           <div aria-hidden className="post-head pointer-events-none absolute inset-0 z-30">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
