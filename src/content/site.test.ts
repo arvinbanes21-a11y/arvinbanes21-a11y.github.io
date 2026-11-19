@@ -26,3 +26,15 @@ test('every linked cert has a preview image, and both files exist', () => {
 test('every cert preview image exists', () => {
   for (const c of certs.filter(c => c.image)) assert.ok(inPublic(c.image!), c.title);
 });
+
+// The alter ego (the dark mode switch's easter egg): the same site, joke copy.
+import { alter } from './alter.ts';
+test('every project has an alter blurb, and every blurb names a real project', () =>
+  assert.deepEqual(Object.keys(alter.projects).sort(), projects.map(p => p.slug).sort()));
+test('the alter timeline keeps the real dates', () =>
+  assert.deepEqual(alter.timeline.map(t => t.period), timeline.map(t => t.period)));
+test('the alter portrait and every alter cert image exist', () => {
+  assert.ok(inPublic(alter.portraitUrl), alter.portraitUrl);
+  for (const c of alter.certs) assert.ok(c.image && inPublic(c.image), c.title);
+});
+test('no em or en dashes in the alter copy', () => assert.doesNotMatch(JSON.stringify(alter), /[—–]/));

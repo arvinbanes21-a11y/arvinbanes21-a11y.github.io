@@ -3,11 +3,14 @@
 import React, { useState } from 'react';
 import { useMagnet } from '@/hooks/useMagnet';
 import { profile } from '@/content/site';
+import { useAlter } from '@/lib/alter';
+import { alter as ego } from '@/content/alter';
 
 const fieldClass =
   'mt-2 w-full border-b border-cream/30 bg-transparent py-3 text-lg text-cream placeholder:text-cream/30 focus:border-cream focus:shadow-[0_1px_0_0_var(--cream)] focus-visible:outline-none';
 
 export default function ContactForm() {
+  const alter = useAlter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [projectBrief, setProjectBrief] = useState('');
@@ -90,7 +93,7 @@ export default function ContactForm() {
             Let’s build something.
           </h2>
           <p data-intro-follow className="mt-8 max-w-[40ch] text-lg text-cream/75">
-            A product, a role, or an idea you want to test. Tell me what you have in mind.
+            {alter ? ego.contactLine : 'A product, a role, or an idea you want to test. Tell me what you have in mind.'}
           </p>
           <div data-intro-follow className="mt-10 flex flex-wrap items-baseline gap-x-5 gap-y-2">
             <a href={`mailto:${contactEmail}`} className="link-underline text-lg">
@@ -148,7 +151,10 @@ export default function ContactForm() {
       </div>
 
       <footer className="mx-auto mt-32 w-full max-w-[1200px] px-4 md:px-10">
-        <p className="border-t border-cream/15 pt-8 text-sm text-cream/50">© 2026 {profile.name}</p>
+        <p className="border-t border-cream/15 pt-8 text-sm text-cream/50">
+          © 2026 {profile.name}
+          {alter && <span className="mt-2 block">{ego.disclaimer}</span>}
+        </p>
       </footer>
     </section>
   );

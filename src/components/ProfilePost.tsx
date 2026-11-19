@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { profile } from '@/content/site';
+import { useAlter } from '@/lib/alter';
+import { alter as ego } from '@/content/alter';
 
 const HANDLE = 'aervinn_21';
 const PROFILE_URL = 'https://www.instagram.com/aervinn_21/';
@@ -32,6 +34,7 @@ const press = 'transition-transform duration-150 ease-out active:scale-[0.88]';
 /** Arvin's photo as a working social post, after his reference: his head breaking out over the top
  *  of the frame. Like, repost and save are remembered on the visitor's device; share sends his Instagram link. Generic post chrome, no brand. */
 export default function ProfilePost() {
+  const alter = useAlter();
   const [liked, setLiked] = useState(false);
   const [reposted, setReposted] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -147,7 +150,7 @@ export default function ProfilePost() {
             {liked && reposted ? 'Liked and reposted by you' : liked ? 'Liked by you' : reposted ? 'Reposted by you' : 'Be the first to like this'}
           </p>
           <p className="mt-1 text-[13px]">
-            <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold">{HANDLE}</a> Recharging before the next build.
+            <a href={PROFILE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold">{HANDLE}</a> {alter ? ego.caption : 'Recharging before the next build.'}
           </p>
           <p className="mt-2 text-[10px] uppercase tracking-[0.06em] text-navy/50" aria-live="polite">{status || 'November 2026'}</p>
         </div>

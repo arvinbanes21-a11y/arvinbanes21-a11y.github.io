@@ -4,9 +4,14 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import DiagonalEdge from '@/components/DiagonalEdge';
-import { certs, timeline, type Cert } from '@/content/site';
+import { certs as realCerts, timeline as realTimeline, type Cert } from '@/content/site';
+import { useAlter } from '@/lib/alter';
+import { alter as ego } from '@/content/alter';
 
 export default function Path() {
+  const alter = useAlter();
+  const timeline = alter ? ego.timeline : realTimeline;
+  const certs = alter ? ego.certs : realCerts;
   const railRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
   const preview = useRef<HTMLDivElement>(null);

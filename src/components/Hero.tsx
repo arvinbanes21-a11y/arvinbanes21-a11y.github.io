@@ -9,9 +9,12 @@ import { useMagnet } from '@/hooks/useMagnet';
 import { setNavTone } from '@/lib/navTone';
 import { flicker, glitchFrame, GLITCH_FRAMES } from '@/lib/intro';
 import { profile } from '@/content/site';
+import { useAlter } from '@/lib/alter';
+import { alter as ego } from '@/content/alter';
 
 // Stable reference: the card texture is rebuilt whenever this array changes identity.
 const CARD_BACK = [profile.currently];
+const CARD_BACK_ALTER = [ego.currently];
 const PANEL_ROTATE = -35;
 
 const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
@@ -25,6 +28,7 @@ const SIGNATURE_STAYS = 1;
 // While the opener plays they wait hidden (data-splash-hide): the opener hands the name over, and
 // the rest flickers on (data-splash-follow).
 function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean; contactRef?: Ref<HTMLAnchorElement>; nameRef?: Ref<HTMLHeadingElement> }) {
+  const alter = useAlter();
   return (
     <>
       <h1 ref={nameRef} data-splash-hide data-alias="ゴッドスピード" className="hero-name glitch-ghost relative breathe-scale font-display uppercase text-[clamp(56px,8vw,112px)] leading-[1.06] tracking-[-0.02em]">
@@ -43,7 +47,7 @@ function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean;
           className={`block aspect-[720/300] h-auto w-full [&:not([src])]:invisible ${inverse ? '[filter:invert(1)_saturate(0.3)_brightness(1.07)]' : ''}`}
         />
       </picture>
-      <p data-splash-hide data-splash-follow className="mt-4 max-w-[30ch] text-lg motion-reduce:mt-7 md:text-xl">{profile.headline}</p>
+      <p data-splash-hide data-splash-follow className="mt-4 max-w-[30ch] text-lg motion-reduce:mt-7 md:text-xl">{alter ? ego.headline : profile.headline}</p>
       <div data-splash-hide data-splash-follow className="mt-10 flex items-center gap-8">
         {inverse ? (
           <>
@@ -66,6 +70,7 @@ function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean;
 }
 
 export default function Hero() {
+  const alter = useAlter();
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
@@ -271,7 +276,7 @@ export default function Hero() {
             </div>
           </div>
           <div className="relative z-[3] h-[62vh] md:h-[100dvh]">
-            <AdaptiveLanyard frontImage={profile.portraitUrl} backLines={CARD_BACK} turnRef={turnRef} />
+            <AdaptiveLanyard frontImage={alter ? ego.portraitUrl : profile.portraitUrl} backLines={alter ? CARD_BACK_ALTER : CARD_BACK} turnRef={turnRef} />
           </div>
         </div>
       </section>

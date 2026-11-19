@@ -6,6 +6,8 @@ import { gsap } from 'gsap';
 import FolderJs from '@/components/Folder';
 import { projectsIn, type Category } from '@/content/site';
 import { glitchFrame, GLITCH_FRAMES } from '@/lib/intro';
+import { useAlter } from '@/lib/alter';
+import { alter as ego } from '@/content/alter';
 
 // The vendored folder is plain JS, so TypeScript reads every prop without a default as required.
 const Folder = FolderJs as unknown as ComponentType<Partial<ComponentProps<typeof FolderJs>>>;
@@ -23,6 +25,7 @@ const slugOf = (paper: Element | null) => paper?.querySelector<HTMLElement>('[da
  *  them. Hovering (or focusing, or tapping) a paper selects it: a Saffron outline marks it and
  *  the panel shows it. Click a folder open, click a paper to zoom it, click it again for its case study. */
 export default function WorkFolder({ heading }: { heading: ReactNode }) {
+  const alter = useAlter();
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -155,9 +158,9 @@ export default function WorkFolder({ heading }: { heading: ReactNode }) {
             <h3 ref={p.slug === active ? titleRef : undefined} className="mt-6 font-display uppercase leading-[1.05] text-[clamp(28px,3vw,40px)]">
               {p.title}
             </h3>
-            <p className="mt-3 text-cream/75">{p.outcome}</p>
+            <p className="mt-3 text-cream/75">{alter ? ego.projects[p.slug].outcome : p.outcome}</p>
             <p className="mt-4 text-sm text-cream/50">
-              {p.role} · {p.year}
+              {alter ? ego.projects[p.slug].role : p.role} · {p.year}
             </p>
             <p className="mt-1 text-sm text-cream/50">{p.stack.join(', ')}</p>
             {p.category === 'game' && p.liveUrl && (
