@@ -12,27 +12,38 @@ export default function Path() {
   const preview = useRef<HTMLDivElement>(null);
   const previewImg = useRef<HTMLImageElement>(null);
 
-  // Pointing at a cert pops up its image beside the cursor (mouse only; a tap opens the PDF).
-  // Positioned straight from the event, no React state, so following the cursor never re-renders.
-  const place = (e: React.PointerEvent) => {
-    const el = preview.current;
-    if (!el) return;
-    const x = Math.min(Math.max(e.clientX, 182), window.innerWidth - 182);
-    el.style.translate = `${x}px ${e.clientY}px`;
-    // Too near the top of the screen to fit above the cursor: show it below instead.
+  const anchor = useRef<HTMLElement | null>(null);
+
+  // Pointing at a cert pops up its image, held still just above that cert (below it when there
+  // is no room above). Mouse only; a tap opens the PDF. Positioned directly, no React state.
+  const place = () => {
+    const el = preview.current, li = anchor.current;
+    if (!el || !li) return;
+    const r = li.getBoundingClientRect();
     const tall = (el.firstElementChild as HTMLElement).offsetHeight || 280;
-    if (e.clientY < tall + 40) el.dataset.below = '';
+    const below = r.top < tall + 76;
+    const x = Math.min(Math.max(r.left + r.width / 2, 182), window.innerWidth - 182);
+    el.style.translate = `${x}px ${below ? r.bottom : r.top}px`;
+    if (below) el.dataset.below = '';
     else delete el.dataset.below;
   };
-  const show = (cert: Cert) => (e: React.PointerEvent) => {
+  const show = (cert: Cert) => (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !cert.image || !preview.current || !previewImg.current) return;
+    anchor.current = e.currentTarget;
     previewImg.current.src = cert.image;
-    place(e);
+    place();
     preview.current.dataset.on = '';
   };
   const hide = () => {
+    anchor.current = null;
     if (preview.current) delete preview.current.dataset.on;
   };
+
+  // A pop-up held over its cert would drift away from it on scroll, so scrolling closes it.
+  useEffect(() => {
+    window.addEventListener('scroll', hide, { passive: true });
+    return () => window.removeEventListener('scroll', hide);
+  }, []);
 
   // The rail draws itself as you read down it. Without motion it is simply there.
   useEffect(() => {
@@ -79,7 +90,7 @@ export default function Path() {
         <h3 className="mt-28 font-display uppercase text-3xl">Certifications</h3>
         <ul className="mt-6 grid border-b border-navy/15 sm:grid-cols-2 sm:gap-x-12">
           {certs.map((cert) => (
-            <li key={cert.title} onPointerEnter={show(cert)} onPointerMove={place} onPointerLeave={hide} className="border-t border-navy/15 py-5">
+            <li key={cert.title} onPointerEnter={show(cert)} onPointerLeave={hide} className="border-t border-navy/15 py-5">
               {cert.url ? (
                 <a href={cert.url} target="_blank" rel="noopener noreferrer" className="link-underline font-medium">
                   {cert.title}
@@ -96,10 +107,12 @@ export default function Path() {
       </div>
 
       <div ref={preview} aria-hidden className="group pointer-events-none fixed left-0 top-0 z-50">
-        <div className="w-[340px] -translate-x-1/2 -translate-y-[calc(100%+20px)] group-data-[below]:translate-y-5">
+        <div className="w-[340px] -translate-x-1/2 -translate-y-[calc(100%+8px)] group-data-[below]:translate-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, src set on hover */}
           <img
             ref={previewImg}
+            // Re-placed once loaded: a portrait cert is taller than the one shown before it.
+            onLoad={place}
             alt=""
             width={960}
             height={741}
