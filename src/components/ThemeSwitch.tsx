@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { setAlter, useAlter } from '@/lib/alter';
+import { takeover } from '@/lib/takeover';
+import { getOptimizedPortraitUrl } from '@/lib/media';
+import { alter as ego } from '@/content/alter';
 
 const TRAVEL = 18; // how far the knob slides from off to on (46px track, 24px knob, 2px inset)
 const EGG = 48; // drag this far past "on" and the alter ego takes over...
@@ -24,10 +27,12 @@ export default function ThemeSwitch() {
   const knob = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ x: number; from: number; egg: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
+  const busy = useRef(false); // a takeover is playing: ignore the switch until it ends
 
   useEffect(() => setDark(document.documentElement.classList.contains('dark')), []);
 
   const setTheme = (nextDark: boolean, nextAlter: boolean) => {
+    if (busy.current) return;
     try {
       if (nextDark) localStorage.setItem('theme', 'dark');
       else localStorage.removeItem('theme');
@@ -39,6 +44,14 @@ export default function ThemeSwitch() {
         setAlter(nextAlter);
         setDark(nextDark);
       });
+    // Into or out of the alter ego: the full takeover, with the swap hidden under its cover.
+    if (nextAlter !== alter) {
+      busy.current = true;
+      setTimeout(() => (busy.current = false), 1600);
+      if (nextAlter) navigator.vibrate?.([12, 60, 24]);
+      takeover(nextAlter ? { title: 'Alter ego', kicker: 'Unlocked' } : { title: 'Reality', kicker: 'Restored', long: false }, apply);
+      return;
+    }
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
     if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(apply);
     else apply();
@@ -62,6 +75,8 @@ export default function ThemeSwitch() {
 
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    // Warm the alter portrait, so the ID card has it ready when the takeover lifts.
+    if (!alter) new Image().src = getOptimizedPortraitUrl(ego.portraitUrl);
     const from = dark ? TRAVEL : 0;
     // The finger can only go as far as the screen's edge: ask for no more overshoot than fits.
     const room = from + innerWidth - 2 - e.clientX - TRAVEL;
@@ -85,7 +100,6 @@ export default function ThemeSwitch() {
     const raw = d.from + e.clientX - d.x;
     if (raw - TRAVEL >= d.egg) {
       release(true);
-      navigator.vibrate?.(12);
       setTheme(true, true);
     } else {
       const on = raw > TRAVEL / 2;
