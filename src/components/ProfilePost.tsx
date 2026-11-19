@@ -11,14 +11,14 @@ const PHOTO = '/about-portrait.jpg';
 const POPOUT = '/about-popout.png';
 // The person alone, cut from POPOUT at the same size, so the binary can sit behind his body.
 const BODY = '/about-body.png';
-// GODSPEED in binary, one letter (8 bits) per row: an 8 by 8 block.
-const LINES = Array.from('GODSPEED').map((c) => c.charCodeAt(0).toString(2).padStart(8, '0'));
-// Anton's 1 is narrower than its 0 and it has no equal-width digits, so each digit gets a cell
-// as wide as a 0: the rows line up into a true square.
-const digit = 'inline-block w-[0.54em] text-center';
-const words = 'pointer-events-none absolute right-[3%] top-[4%] bottom-[4%] flex flex-col items-end justify-between [@container(min-width:540px)]:right-[-11%] select-none text-right font-display uppercase leading-[0.84] tracking-[0.02em] text-[12cqw] md:text-[min(12cqw,calc((100dvh_-_277px_-_17cqw)*0.13))]';
+// GODSPEED in binary, one letter (8 bits) per row, read out like a spec sheet: thin mono bits with
+// the decoded letter beside each row in the display face, so GODSPEED also reads straight down.
+const ROWS = Array.from('GODSPEED', (c) => [c.charCodeAt(0).toString(2).padStart(8, '0'), c]);
+const words = 'pointer-events-none absolute right-[5%] top-[4%] bottom-[4%] flex flex-col justify-between select-none text-[9cqw] md:text-[min(9cqw,calc((100dvh_-_277px_-_17cqw)*0.0975))]';
+const bits = 'font-mono text-[0.42em] tracking-[0.18em] text-[#FFF8EC] [text-shadow:0_1px_3px_rgba(8,32,82,0.45)]';
+const letter = 'w-[0.8em] text-center font-display leading-none';
 // On desktop the words also shrink with the photo when a short screen trims it (globals.css .post-frame),
-// so the three lines always fit inside it.
+// so the eight rows always fit inside it.
 
 const store = {
   get: (k: string) => {
@@ -135,14 +135,24 @@ export default function ProfilePost() {
           {/* GODSPEED in binary on the photo, after his reference: solid gold behind his body, spilling past
               the post's edge, and the same letters as outlines in front of him so they still read. */}
           <p aria-hidden className={`${words} z-[5] text-[#FFB012]`}>
-            {LINES.map((l, i) => <span key={i} className="block">{Array.from(l, (d, j) => <span key={j} className={digit}>{d}</span>)}</span>)}
+            {ROWS.map(([b, c], i) => (
+              <span key={i} className="flex items-center justify-end gap-[0.35em]">
+                <span className={`${bits} opacity-90`}>{b}</span>
+                <span className={letter}>{c}</span>
+              </span>
+            ))}
           </p>
           <div aria-hidden className="post-body pointer-events-none absolute inset-0 z-[6] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
             <img src={BODY} alt="" width={1448} height={1086} draggable={false} className="post-photo" />
           </div>
-          <p aria-hidden className={`${words} z-[7] text-transparent [-webkit-text-stroke:1.5px_#FFB012]`}>
-            {LINES.map((l, i) => <span key={i} className="block">{Array.from(l, (d, j) => <span key={j} className={digit}>{d}</span>)}</span>)}
+          <p aria-hidden className={`${words} z-[7] text-[#FFB012]`}>
+            {ROWS.map(([b, c], i) => (
+              <span key={i} className="flex items-center justify-end gap-[0.35em]">
+                <span className={`${bits} opacity-40`}>{b}</span>
+                <span className={`${letter} text-transparent [-webkit-text-stroke:1.5px_#FFB012]`}>{c}</span>
+              </span>
+            ))}
           </p>
           <div aria-hidden className="post-head pointer-events-none absolute inset-0 z-30">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
