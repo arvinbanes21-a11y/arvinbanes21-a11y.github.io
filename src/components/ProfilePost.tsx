@@ -9,16 +9,6 @@ const PHOTO = '/about-portrait.jpg';
 // Arvin's own pop-out edit: the photo as a rectangle with his head breaking out of the top, on a
 // transparent canvas. The window shows the rectangle; the head layer shows the head above it.
 const POPOUT = '/about-popout.png';
-// The person alone, cut from POPOUT at the same size, so the binary can sit behind his body.
-const BODY = '/about-body.png';
-// GODSPEED in binary, one letter (8 bits) per row, read out like a spec sheet: thin mono bits with
-// the decoded letter beside each row in the display face, so GODSPEED also reads straight down.
-const ROWS = Array.from('GODSPEED', (c) => [c.charCodeAt(0).toString(2).padStart(8, '0'), c]);
-const words = 'pointer-events-none absolute right-[5%] top-[4%] bottom-[4%] flex flex-col justify-between select-none text-[9cqw] md:text-[min(9cqw,calc((100dvh_-_277px_-_17cqw)*0.0975))]';
-const bits = 'font-mono text-[0.42em] tracking-[0.18em] text-[#FFF8EC] [text-shadow:0_1px_3px_rgba(8,32,82,0.45)]';
-const letter = 'w-[0.8em] text-center font-display leading-none';
-// On desktop the words also shrink with the photo when a short screen trims it (globals.css .post-frame),
-// so the eight rows always fit inside it.
 
 const store = {
   get: (k: string) => {
@@ -40,8 +30,7 @@ const icon = 'h-6 w-6 fill-none stroke-navy stroke-[1.8] [stroke-linecap:round] 
 const press = 'transition-transform duration-150 ease-out active:scale-[0.88]';
 
 /** Arvin's photo as a working social post, after his reference: his head breaking out over the top
- *  of the frame and GODSPEED in gold binary on the photo, behind his body. Like, repost and save are remembered on the
- *  visitor's device; share sends his Instagram link. Generic post chrome, no brand. */
+ *  of the frame. Like, repost and save are remembered on the visitor's device; share sends his Instagram link. Generic post chrome, no brand. */
 export default function ProfilePost() {
   const [liked, setLiked] = useState(false);
   const [reposted, setReposted] = useState(false);
@@ -132,28 +121,6 @@ export default function ProfilePost() {
               </svg>
             )}
           </div>
-          {/* GODSPEED in binary on the photo, after his reference: solid gold behind his body, spilling past
-              the post's edge, and the same letters as outlines in front of him so they still read. */}
-          <p aria-hidden className={`${words} z-[5] text-[#FFB012]`}>
-            {ROWS.map(([b, c], i) => (
-              <span key={i} className="flex items-center justify-end gap-[0.35em]">
-                <span className={`${bits} opacity-90`}>{b}</span>
-                <span className={letter}>{c}</span>
-              </span>
-            ))}
-          </p>
-          <div aria-hidden className="post-body pointer-events-none absolute inset-0 z-[6] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
-            <img src={BODY} alt="" width={1448} height={1086} draggable={false} className="post-photo" />
-          </div>
-          <p aria-hidden className={`${words} z-[7] text-[#FFB012]`}>
-            {ROWS.map(([b, c], i) => (
-              <span key={i} className="flex items-center justify-end gap-[0.35em]">
-                <span className={`${bits} opacity-40`}>{b}</span>
-                <span className={`${letter} text-transparent [-webkit-text-stroke:1.5px_#FFB012]`}>{c}</span>
-              </span>
-            ))}
-          </p>
           <div aria-hidden className="post-head pointer-events-none absolute inset-0 z-30">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, already sized */}
             <img src={POPOUT} alt="" width={1448} height={1086} draggable={false} className="post-photo" />
