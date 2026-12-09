@@ -19,10 +19,10 @@ export default function ScrollReveal({
   className = '',
   delay = 0,
   direction = 'up',
-  distance = 24,
-  duration = 750,
+  distance = 16,
+  duration = 700,
   threshold = 0.12,
-  blur = true,
+  blur = false,
 }: ScrollRevealProps) {
   const [isVisible, setIsVisible] = useState(false);
   const domRef = useRef<HTMLDivElement>(null);
@@ -63,36 +63,28 @@ export default function ScrollReveal({
     };
   }, [performanceProfile.ready, shouldAnimate, threshold]);
 
-  const getTransform = () => {
-    if (performanceProfile.ready && (!shouldAnimate || isVisible)) {
-      return 'translate3d(0, 0, 0) scale(1)';
-    }
-    switch (direction) {
-      case 'up':
-        return `translate3d(0, ${distance}px, 0) scale(0.985)`;
-      case 'down':
-        return `translate3d(0, -${distance}px, 0) scale(0.985)`;
-      case 'left':
-        return `translate3d(${distance}px, 0, 0) scale(0.985)`;
-      case 'right':
-        return `translate3d(-${distance}px, 0, 0) scale(0.985)`;
-      case 'none':
-      default:
-        return 'translate3d(0, 0, 0) scale(0.985)';
-    }
-  };
+  // Server HTML and no-JS visitors see content; it only hides once it is about to animate in.
+  const hidden = performanceProfile.ready && shouldAnimate && !isVisible;
+  const offset = {
+    up: `0, ${distance}px`,
+    down: `0, -${distance}px`,
+    left: `${distance}px, 0`,
+    right: `-${distance}px, 0`,
+    none: '0, 0',
+  }[direction];
 
   return (
     <div
       ref={domRef}
       style={{
-        transform: getTransform(),
-        opacity: performanceProfile.ready && (!shouldAnimate || isVisible) ? 1 : 0,
-        filter: shouldBlur && shouldAnimate && !isVisible ? 'blur(8px)' : undefined,
-        transition: shouldAnimate
+        transform: hidden ? `translate3d(${offset}, 0)` : undefined,
+        opacity: hidden ? 0 : undefined,
+        filter: hidden && shouldBlur ? 'blur(8px)' : undefined,
+        // Hiding is instant; only the reveal animates.
+        transition: isVisible && shouldAnimate
           ? `transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms${shouldBlur ? `, filter ${duration}ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms` : ''}`
           : undefined,
-        willChange: shouldAnimate && !isVisible ? (shouldBlur ? 'transform, opacity, filter' : 'transform, opacity') : undefined,
+        willChange: hidden ? 'transform, opacity' : undefined,
       }}
       className={className}
     >

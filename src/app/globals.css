@@ -1,676 +1,542 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-.font-math-italic {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-}
-
 :root {
-  /* Mountain palette: B69 / B63 / YR21 / Push / Pull */
-  --palette-deep: #1f4075;
-  --palette-blue: #3b82f6;
-  --palette-gold: #e2ac3b;
-  --palette-ink: #0b103c;
-  --palette-cream: #f9dfa1;
-  --background: #f8f9fc;
-  --foreground: #0b103c;
+  --cream-rgb: 248 240 229;
+  --navy-rgb: 8 32 82;
+  --cream: rgb(var(--cream-rgb));
+  --navy: rgb(var(--navy-rgb));
+  --breath: 7s;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.dark {
-  --background: #0b103c;
-  --foreground: #f9dfa1;
+html {
+  background: var(--cream);
+}
+
+/* Dark mode (the nav toggle): the page's cream turns deep navy and its navy ink turns cream.
+   The navy bands (data-tone="navy") and anything marked .tone-fixed keep the real colours. */
+html.dark {
+  --cream-rgb: 5 14 36;
+  --navy-rgb: 248 240 229;
+  color-scheme: dark;
+}
+html.dark :is([data-tone='navy'], .tone-fixed, .static-lanyard) {
+  --cream-rgb: 248 240 229;
+  --navy-rgb: 8 32 82;
+  /* Redeclared: a variable built from another resolves where it is declared, not where it is used. */
+  --cream: rgb(var(--cream-rgb));
+  --navy: rgb(var(--navy-rgb));
+}
+/* The page's own colours again, inside a navy band: the edge that cuts into the next (page) section. */
+html.dark .tone-page {
+  --cream-rgb: 5 14 36;
+  --navy-rgb: 248 240 229;
+}
+/* The signature's ink is navy; turn it cream, as the hero's inverse copy already does. */
+html.dark .signature img {
+  filter: invert(1) saturate(0.3) brightness(1.07);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-inter), sans-serif;
-  overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
-  animation: pageLoadIn 620ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  /* Transparent so the pinned waves (.page-waves) show through; the cream comes from html. */
+  background: transparent;
+  color: var(--navy);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
-.background-grid {
-  position: absolute;
-  inset: -10%;
-  z-index: 2;
-  pointer-events: none;
-  background: url('/background-grid.png') center / cover no-repeat;
-  opacity: 0.24;
-  mix-blend-mode: multiply;
-  animation: gridLoadIn 1200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+section {
+  position: relative;
+  overflow-x: clip;
 }
 
-/* Static texture layers are intentionally disabled; Liquid Ether is the sole background effect. */
-.background-grid,
-.background-texture { display: none; }
-
-.background-texture {
-  display: block;
-  position: absolute;
-  inset: -6%;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-  contain: paint;
-  background: url('/background-texture.png') center / 110% auto no-repeat;
-  opacity: 0.3;
-  mix-blend-mode: multiply;
-  transform: translate3d(0, 0, 0) scale(1.02);
-  will-change: transform;
-  backface-visibility: hidden;
-  animation: textureDrift 42s linear infinite alternate;
+::selection {
+  background: var(--navy);
+  color: var(--cream);
 }
 
-.background-texture::after {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.46) 48%, transparent 60%);
-  transform: translateX(-70%);
-  will-change: transform, opacity;
-  animation: textureLightSweep 18s ease-in-out infinite;
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
-.dark .background-texture {
-  opacity: 0.18;
-  filter: invert(1) hue-rotate(178deg) saturate(0.55) contrast(1.08);
-  mix-blend-mode: screen;
+/* The breath: every idle motion shares one slow rhythm. */
+@keyframes breathe-scale {
+  from { transform: scale(1); }
+  to { transform: scale(1.01); }
 }
-
-@keyframes textureDrift {
-  from { transform: translate3d(-0.8%, -0.5%, 0) scale(1.02); }
-  to { transform: translate3d(0.8%, 0.5%, 0) scale(1.04); }
-}
-
-@keyframes textureLightSweep {
-  0%, 35% { transform: translateX(-70%); opacity: 0; }
-  48% { opacity: 0.22; }
-  65%, 100% { transform: translateX(70%); opacity: 0; }
-}
-
-.dark .background-grid {
-  opacity: 0.15;
-  filter: invert(1) hue-rotate(178deg) saturate(0.65);
-  mix-blend-mode: screen;
-}
-
-@keyframes pageLoadIn {
-  from { opacity: 0; }
+@keyframes breathe-pulse {
+  from { opacity: 0.55; }
   to { opacity: 1; }
 }
-
-@keyframes gridLoadIn {
-  from { opacity: 0; transform: translate3d(2%, -1%, 0) scale(1.04); }
-  to { opacity: 0.24; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes breathe-tilt {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(-0.5deg); }
+}
+@keyframes breathe-shade {
+  from { opacity: 0; }
+  to { opacity: 0.025; }
+}
+@keyframes grain-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-2%, 2%); }
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.14;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
-}
+.breathe-scale { animation: breathe-scale var(--breath) ease-in-out infinite alternate; transform-origin: left center; }
+.breathe-pulse { animation: breathe-pulse var(--breath) ease-in-out infinite alternate; }
+.breathe-tilt { animation: breathe-tilt var(--breath) ease-in-out infinite alternate; }
 
-.liquid-ether-bg {
+/* Fixed, non-interactive layers so they never repaint with scroll. */
+/* The waves (PageWaves): pinned behind the whole page while the content scrolls over it; the
+   navy sections and the hero's navy sweep cover it. Before the opener lands everything waits in
+   its starting state; data-play runs the intro once: the waves settle in, the gold
+   edges draw on, and one light sweeps across. */
+.page-waves {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  background:
-    radial-gradient(42rem 28rem at 25% 18%, rgba(245, 185, 66, 0.14), transparent 72%),
-    radial-gradient(70rem 48rem at 50% 50%, transparent 52%, rgba(37, 41, 54, 0.22) 100%),
-    repeating-linear-gradient(116deg, transparent 0 44px, rgba(91, 100, 114, 0.045) 45px, transparent 46px 90px),
-    var(--background);
-  filter: saturate(125%);
 }
-
-.liquid-ether-container {
-  position: relative;
-  z-index: 1;
-}
-
-@keyframes textureDrift {
-  0% { transform: translate3d(-1.5%, -1%, 0) scale(1.03); }
-  100% { transform: translate3d(1.5%, 1%, 0) scale(1.08); }
-}
-
-.liquid-ether-bg::before,
-.liquid-ether-bg::after {
-  content: '';
+.page-waves svg,
+.pw-waves {
   position: absolute;
-  width: 48vw;
-  height: 48vw;
-  min-width: 30rem;
-  min-height: 30rem;
-  border-radius: 44% 56% 63% 37% / 38% 42% 58% 62%;
-  filter: blur(42px);
-  opacity: 0.2;
-  mix-blend-mode: multiply;
-  animation: liquidEtherFloat 18s ease-in-out infinite alternate;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-
-.liquid-ether-bg::before {
-  top: -18%;
-  left: -12%;
-  background: radial-gradient(circle at 40% 40%, rgba(91, 100, 114, 0.38), rgba(37, 41, 54, 0.04) 68%);
+.pw-waves {
+  object-fit: cover;
 }
-
-.liquid-ether-bg::after {
-  right: -14%;
-  bottom: -22%;
-  background: radial-gradient(circle at 50% 50%, rgba(245, 185, 66, 0.48), rgba(11, 16, 60, 0.04) 68%);
-  animation-delay: -7s;
-  animation-direction: alternate-reverse;
+.pw-gold {
+  fill: none;
+  stroke: url(#pw-gold);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1.5;
 }
-
-.dark .liquid-ether-bg {
-  background:
-    radial-gradient(42rem 28rem at 25% 18%, rgba(245, 185, 66, 0.12), transparent 72%),
-    radial-gradient(70rem 48rem at 50% 50%, transparent 48%, rgba(5, 7, 15, 0.48) 100%),
-    repeating-linear-gradient(116deg, transparent 0 44px, rgba(91, 100, 114, 0.06) 45px, transparent 46px 90px),
-    #0B0D1A;
+.pw-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.6) 50%, transparent 62%);
+  transform: translateX(100%);
 }
-
-.dark .liquid-ether-bg::before,
-.dark .liquid-ether-bg::after {
+/* Dark mode: the white relief turned into dim navy waves, with quieter gold and sheen. */
+/* Inverting the warm white gives a dark relief; sepia then a hue turn tints it navy, and screen
+   lays it over the page's own deep navy. */
+html.dark .pw-waves {
+  filter: invert(1) sepia(1) hue-rotate(180deg) saturate(2.2) brightness(0.9);
   mix-blend-mode: screen;
-  opacity: 0.22;
 }
-
-@keyframes liquidEtherFloat {
-  0% { transform: translate3d(-2%, -1%, 0) rotate(-4deg) scale(0.96); }
-  100% { transform: translate3d(5%, 4%, 0) rotate(8deg) scale(1.08); }
+html.dark .pw-gold {
+  opacity: 0.6;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+html.dark .pw-sheen {
+  opacity: 0.15;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-waves:not([data-play]) .pw-waves { opacity: 0; }
+  /* Only opacity and transform on one image: the compositor moves it, nothing is redrawn. */
+  .page-waves[data-play] .pw-waves {
+    animation: pw-settle 900ms var(--ease-out) both;
   }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .page-waves[data-play] .pw-gold {
+    animation: pw-draw 1100ms cubic-bezier(0.77, 0, 0.175, 1) both;
+    animation-delay: calc(900ms + var(--i) * 80ms);
   }
-
-  .liquid-ether-bg::before,
-  .liquid-ether-bg::after,
-  .background-texture,
-  .background-grid,
-  body { animation: none; }
+  .page-waves[data-play] .pw-sheen {
+    animation: pw-sweep 1200ms cubic-bezier(0.77, 0, 0.175, 1) 2200ms backwards;
+  }
+}
+@keyframes pw-settle {
+  from { opacity: 0; transform: scale(1.03); }
+}
+@keyframes pw-draw {
+  from { stroke-dashoffset: 1.05; }
+}
+@keyframes pw-sweep {
+  from { transform: translateX(-100%); }
+}
+.breath-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: rgb(8 32 82);
+  /* Resting value: with the animation off (reduced motion) the layer must stay clear. */
+  opacity: 0;
+  animation: breathe-shade var(--breath) ease-in-out infinite alternate;
 }
 
-/* Lightweight visual twin shown while 3D loads and on constrained devices. */
+.grain {
+  position: fixed;
+  inset: -10%;
+  z-index: 61;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-drift var(--breath) ease-in-out infinite alternate;
+}
+/* Multiply disappears on a dark page; lighten instead, more gently. */
+html.dark .grain {
+  mix-blend-mode: screen;
+  opacity: 0.035;
+}
+
+/* Fallback ID card for devices without WebGL and for reduced motion. */
 .static-lanyard {
   position: relative;
   width: 100%;
   height: 100%;
   min-height: 400px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   pointer-events: none;
 }
-
 .static-lanyard-strap {
-  position: absolute;
-  top: -12%;
-  left: 50%;
-  width: 18px;
-  height: 54%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #132c54, #255496 45%, #e2ac3b 49% 54%, #1f4075 58%, #132c54);
-  transform: translateX(-50%) rotate(-2deg);
-  box-shadow: inset 1px 0 rgb(255 255 255 / 0.28), 0 10px 24px rgb(11 16 60 / 0.16);
+  width: 30px;
+  height: 38%;
+  background: repeating-linear-gradient(90deg, rgb(248 240 229 / 0.08) 0 2px, transparent 2px 5px), var(--navy);
 }
-
 .static-lanyard-clip {
-  position: absolute;
-  top: 31%;
-  left: 50%;
-  width: 28px;
-  height: 34px;
-  z-index: 2;
-  border: 4px solid #cbd5e1;
-  border-radius: 8px 8px 12px 12px;
-  background: #64748b;
-  transform: translateX(-50%);
-  box-shadow: inset 0 1px rgb(255 255 255 / 0.75), 0 5px 12px rgb(15 23 42 / 0.22);
+  width: 42px;
+  height: 16px;
+  border-radius: 4px;
+  background: #cfd3db;
 }
-
 .static-lanyard-card {
   position: relative;
-  z-index: 1;
-  width: 210px;
-  height: 286px;
-  margin-top: 26%;
-  padding: 24px 14px 14px;
-  overflow: hidden;
-  border: 5px solid rgb(15 23 42 / 0.38);
-  border-radius: 16px;
-  background: linear-gradient(155deg, #ffffff, #f1f5f9);
-  box-shadow: 0 24px 48px rgb(15 23 42 / 0.22), inset 0 1px rgb(255 255 255 / 0.95);
-  transform: rotate(1.5deg);
+  width: 220px;
+  margin-top: -2px;
+  padding: 26px 14px 14px;
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: 0 30px 60px -30px rgb(8 32 82 / 0.45);
 }
-
 .static-lanyard-slot {
   position: absolute;
-  top: 8px;
+  top: 10px;
   left: 50%;
-  width: 44px;
-  height: 8px;
-  border-radius: 999px;
-  background: #0f172a;
+  width: 40px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(8 32 82 / 0.15);
   transform: translateX(-50%);
 }
-
 .static-lanyard-photo {
   width: 100%;
-  height: 206px;
-  border: 2px solid rgb(15 23 42 / 0.2);
-  border-radius: 8px;
+  height: 220px;
+  border-radius: 4px;
   object-fit: cover;
 }
-
 .static-lanyard-meta {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 10px;
-  color: #0f172a;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
-  letter-spacing: 0.04em;
+  flex-direction: column;
+  padding-top: 12px;
+  color: var(--navy);
+  font-size: 10px;
+  letter-spacing: 0.12em;
 }
-
 .static-lanyard-meta strong {
-  font-size: 9px;
+  font-size: 12px;
 }
 
-@media (max-width: 767px), (pointer: coarse) {
-  .liquid-ether-bg {
-    contain: paint;
-    filter: none;
-  }
-
-  /* With the fluid canvas disabled on phones, use one stable dark layer rather
-     than compositing the texture and floating blobs, which can create seams. */
-  .dark .liquid-ether-bg {
-    background:
-      radial-gradient(38rem 28rem at 72% 18%, rgb(70 86 128 / 0.18), transparent 72%),
-      repeating-linear-gradient(116deg, transparent 0 44px, rgb(148 163 184 / 0.055) 45px, transparent 46px 90px),
-      linear-gradient(145deg, #080b16 0%, #111935 54%, #080b16 100%);
-  }
-
-  .dark .liquid-ether-bg::before,
-  .dark .liquid-ether-bg::after {
-    display: none;
-  }
-
-  body::before {
-    display: none;
-  }
-
-  .background-texture {
+@media (prefers-reduced-motion: reduce) {
+  .breathe-scale,
+  .breathe-pulse,
+  .breathe-tilt,
+  .breath-shade,
+  .grain {
     animation: none;
-    opacity: 0.16;
-    transform: none;
-    will-change: auto;
-    mix-blend-mode: normal;
   }
+}
 
-  .dark .background-texture {
-    display: none;
+/* Nav: picks up the tone of the section beneath it. */
+/* Depth: a frosted bar lifted off the page by a navy-tinted shadow, with a hairline
+   highlight on its top edge and a hairline rule along its bottom. */
+.site-nav {
+  color: var(--navy);
+  background: rgb(248 240 229 / 0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 1px 0 rgb(8 32 82 / 0.08),
+    0 4px 8px -2px rgb(8 32 82 / 0.08),
+    0 14px 32px -12px rgb(8 32 82 / 0.22);
+  transition: color 300ms ease, background-color 300ms ease, box-shadow 300ms ease;
+}
+/* Dark mode: the bar is the deep page navy over the page and the brand navy over the navy
+   bands, with the darker shadows either way. */
+html.dark .site-nav,
+html.dark[data-nav-tone='navy'] .site-nav {
+  box-shadow:
+    inset 0 1px 0 rgb(248 240 229 / 0.08),
+    0 1px 0 rgb(248 240 229 / 0.1),
+    0 4px 8px -2px rgb(2 8 24 / 0.35),
+    0 14px 32px -12px rgb(2 8 24 / 0.6);
+}
+html.dark .site-nav {
+  background: rgb(5 14 36 / 0.86);
+}
+html.dark[data-nav-tone='navy'] .site-nav {
+  color: #f8f0e5;
+  background: rgb(8 32 82 / 0.86);
+}
+html[data-nav-tone='navy'] .site-nav {
+  color: var(--cream);
+  background: rgb(8 32 82 / 0.86);
+  box-shadow:
+    inset 0 1px 0 rgb(248 240 229 / 0.08),
+    0 1px 0 rgb(248 240 229 / 0.1),
+    0 4px 8px -2px rgb(2 8 24 / 0.35),
+    0 14px 32px -12px rgb(2 8 24 / 0.6);
+}
+
+/* Interaction details shared by links and buttons. */
+.press {
+  transition: transform 160ms ease-out;
+}
+.press:active {
+  transform: scale(0.97);
+}
+.nav-link,
+.link-underline {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 250ms var(--ease-out);
+  padding-bottom: 2px;
+}
+.link-underline {
+  background-size: 100% 1px;
+}
+/* The case study's next-project link: its title nudges across on hover or focus. */
+.work-title {
+  transition: transform 250ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-row:hover .work-title,
+  .work-row:focus-visible .work-title {
+    transform: translateX(8px);
   }
+}
 
-  .background-texture::after {
-    display: none;
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    background-size: 100% 1px;
   }
+  .link-underline:hover {
+    background-size: 0 1px;
+    background-position: right bottom;
+  }
+}
 
-  .liquid-ether-bg::before,
-  .liquid-ether-bg::after {
+/* Intros: the opener on the home page (Splash) and the heading intros (HeadingIntros). The head
+   script in the layout adds `js` (and `splash` when the opener will play) before the first paint,
+   so nothing flashes in early. Without JS or with reduced motion everything is simply there, and
+   if the script never arms, a failsafe shows it all after 4s. */
+.splash-screen {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.splash .splash-screen {
+    display: block;
+    animation: intro-gone 0s 4s forwards;
+  }
+  html.splash [data-splash-hide],
+  html.js [data-intro]:not([data-intro-done]),
+  html.js [data-intro-follow]:not([data-intro-done]) {
+    visibility: hidden;
+    animation: intro-failsafe 0s 4s forwards;
+  }
+  html.splash-armed .splash-screen,
+  html.splash-armed [data-splash-hide],
+  html.intro-armed [data-intro]:not([data-intro-done]),
+  html.intro-armed [data-intro-follow]:not([data-intro-done]) {
     animation: none;
-    filter: blur(24px);
-    mix-blend-mode: normal;
   }
-
-  .dark .liquid-ether-bg::before,
-  .dark .liquid-ether-bg::after {
-    filter: blur(24px);
-    mix-blend-mode: normal;
+  /* The breathing headings keep their breath going underneath, so it stays in step. */
+  html.splash .breathe-scale[data-splash-hide],
+  html.js .breathe-scale[data-intro]:not([data-intro-done]) {
+    animation: breathe-scale var(--breath) ease-in-out infinite alternate, intro-failsafe 0s 4s forwards;
   }
-
-  .glossy-shine-text {
-    animation: none !important;
-  }
-
-  .mobile-lanyard-shell {
-    filter: none;
-  }
-
-  .mobile-glass {
-    background-color: rgb(255 255 255 / 0.88) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .dark .mobile-glass {
-    background-color: rgb(15 23 42 / 0.9) !important;
-  }
-
-  .touch-always-visible {
-    opacity: 1 !important;
+  html.splash-armed .breathe-scale[data-splash-hide],
+  html.intro-armed .breathe-scale[data-intro]:not([data-intro-done]) {
+    animation: breathe-scale var(--breath) ease-in-out infinite alternate;
   }
 }
-
-/* Neumorphic material system: one surface, two directional shadows. */
-:root {
-  --neu-surface: #e9eef6;
-  --neu-light: rgba(255, 255, 255, 0.92);
-  --neu-shadow: rgba(31, 64, 117, 0.18);
-  --neu-inset: rgba(31, 64, 117, 0.14);
+@keyframes intro-failsafe {
+  to { visibility: visible; }
+}
+@keyframes intro-gone {
+  to { visibility: hidden; }
+}
+.intro-bar {
+  position: absolute;
+  inset: 0;
+  /* Pantone Saffron 14-1064 TPG: the block that cuts across before the letters land. */
+  background: #ffb012;
+  pointer-events: none;
+  transform: scaleX(0);
 }
 
-.dark {
-  --neu-surface: #111747;
-  --neu-light: rgba(102, 140, 197, 0.12);
-  --neu-shadow: rgba(0, 0, 0, 0.45);
-  --neu-inset: rgba(0, 0, 0, 0.38);
+/* The hero name's alias: ゴッドスピード, drawn by a pseudo-element so the h1's text, and what
+   screen readers hear, stay the real name. The real letters only go transparent, holding the box. */
+.hero-name::after {
+  content: attr(data-alias) / '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  font-family: var(--font-jp), 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  font-weight: 900;
+  font-size: 0.82em;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  visibility: hidden;
+  -webkit-text-fill-color: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name[data-alias-on] { -webkit-text-fill-color: transparent; }
+  .hero-name[data-alias-on]::after { visibility: visible; }
 }
 
-.neu-surface {
-  background: var(--neu-surface);
-  border: 0;
-  box-shadow: 10px 10px 22px var(--neu-shadow), -10px -10px 22px var(--neu-light);
+/* The glitch frames' Pantone Saffron ghost (set as --glitch-ghost while a frame is on). The hero
+   name's real letters are hidden during its alias, so there the ghost moves to the alias. */
+[data-intro],
+.glitch-ghost {
+  text-shadow: var(--glitch-ghost, none);
+}
+.hero-name[data-alias-on] { text-shadow: none; }
+.hero-name[data-alias-on]::after { text-shadow: var(--glitch-ghost, none); }
+
+/* The project paper selected in the folder (hovered, focused or tapped). */
+.folder-item[data-active] {
+  outline: 3px solid #ffb012;
+  /* Drawn just inside the paper, so a paper tucked in the folder never shows it below the flap. */
+  outline-offset: -3px;
 }
 
-.neu-inset {
-  background: var(--neu-surface);
-  border: 0;
-  box-shadow: inset 7px 7px 14px var(--neu-inset), inset -7px -7px 14px var(--neu-light);
+/* The folder's name, centred on its front flap (above the flap's glint layer). */
+.folder-front-label {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: calc(26px * var(--folder-scale));
+  color: var(--folder-tab-ink);
 }
 
-.neu-pressable {
-  transition: box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms ease-out;
+/* The About post's photo window, cut from Arvin's pop-out image (public/about-popout.png, 1448x1086).
+   Its photo rectangle is opaque from x 411-1036, y 253-1027; the window starts 3px inside that to
+   drop the edit's coloured edge. --w is how much of the rectangle's width the window shows: narrower
+   when the post itself is narrow, so his head clears the username. Units are the image's pixels. */
+.post-frame,
+.post-head {
+  --x: 414;
+  --y: 256;
+  --w: 620;
+  --h: 769;
 }
-
-.neu-pressable:hover {
-  transform: translateY(-1px);
-}
-
-.neu-pressable:active {
-  transform: scale(0.98);
-  box-shadow: inset 5px 5px 12px var(--neu-inset), inset -5px -5px 12px var(--neu-light);
-}
-
-::selection {
-  background: var(--palette-gold);
-  color: var(--palette-ink);
-}
-
-/* Custom Utilities for Apple Liquid Glass UI Design System with Palette Reference */
-@layer utilities {
-  /* Apple Liquid Glass Navbar - 5% Cleared */
-  .apple-glass-nav {
-    background: var(--neu-surface);
-    border-bottom: 0;
-    box-shadow: 0 8px 18px var(--neu-shadow), 0 -4px 14px var(--neu-light);
-  }
-
-  .dark .apple-glass-nav {
-    background: var(--neu-surface);
-    border-bottom: 0;
-    box-shadow: 0 8px 18px var(--neu-shadow), 0 -4px 14px var(--neu-light);
-  }
-
-
-
-  /* Solid Navy Primary Button */
-  .apple-liquid-btn-primary {
-    position: relative;
-    background: var(--palette-ink);
-    color: #ffffff;
-    border: 1px solid var(--palette-ink);
-    box-shadow: 7px 7px 14px var(--neu-shadow), -5px -5px 12px var(--neu-light);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .apple-liquid-btn-primary:hover {
-    background: var(--palette-deep);
-    box-shadow: 9px 9px 18px var(--neu-shadow), -6px -6px 14px var(--neu-light);
-    transform: translateY(-1px);
-  }
-  .apple-liquid-btn-primary:active {
-    transform: scale(0.97);
-  }
-
-  .dark .apple-liquid-btn-primary {
-    background: var(--palette-gold);
-    color: var(--palette-ink);
-    border: 1px solid var(--palette-gold);
-    box-shadow: 0 4px 14px 0 rgba(0, 59, 92, 0.3);
-  }
-  .dark .apple-liquid-btn-primary:hover {
-    background: var(--palette-cream);
-  }
-
-  /* Apple Liquid Glass Secondary Button */
-  .apple-liquid-btn-secondary {
-    position: relative;
-    background: var(--neu-surface);
-    border: 0;
-    box-shadow: 7px 7px 14px var(--neu-shadow), -5px -5px 12px var(--neu-light);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .apple-liquid-btn-secondary:hover {
-    background: var(--neu-surface);
-    border: 0;
-    box-shadow: 9px 9px 18px var(--neu-shadow), -6px -6px 14px var(--neu-light);
-    transform: translateY(-1px);
-  }
-  .apple-liquid-btn-secondary:active {
-    transform: scale(0.97);
-    background: rgba(255, 255, 255, 0.5);
-  }
-
-  .dark .apple-liquid-btn-secondary {
-    background: var(--neu-surface);
-    border: 0;
-    box-shadow: 7px 7px 14px var(--neu-shadow), -5px -5px 12px var(--neu-light);
-  }
-  .dark .apple-liquid-btn-secondary:hover {
-    background: rgba(11, 25, 44, 0.85);
-    border-top: 1px solid rgba(248, 184, 59, 0.5);
-    box-shadow: inset 0 1px 0 0 rgba(248, 184, 59, 0.35), 0 6px 20px -2px rgba(245, 158, 11, 0.25);
-  }
-
-  /* Legacy Glass Utilities */
-  .bg-glass-light {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .bg-glass-dark {
-    background: rgba(11, 25, 44, 0.7);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .text-glow-neon {
-    text-shadow: 0 0 12px rgba(245, 158, 11, 0.6), 0 0 24px rgba(245, 158, 11, 0.35);
-  }
-
-  .shadow-glow-cyan {
-    box-shadow: 0 0 25px rgba(0, 102, 146, 0.3);
-  }
-
-  .shadow-glow-indigo {
-    box-shadow: 0 0 25px rgba(0, 59, 92, 0.4);
-  }
-
-  .shadow-glow-golden {
-    box-shadow: 0 0 30px rgba(245, 158, 11, 0.4);
+/* Same width as the post's compact header in ProfilePost.tsx (the figure is the container). */
+@container (max-width: 539px) {
+  .post-frame,
+  .post-head {
+    --w: 540;
   }
 }
-
-/* Spark Burst Animation for Easter Egg Particle */
-@keyframes sparkBurst {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(0);
-    opacity: 0;
-  }
+.post-frame {
+  aspect-ratio: var(--w) / var(--h);
 }
-
-.animate-sparkBurst {
-  animation: sparkBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* 4-Color Neon Pulse Cycle Animation for Secret Easter Egg Particle */
-@keyframes secretPulseColor {
-  0%, 100% {
-    background-color: #F8B83B;
-    box-shadow: 0 0 18px #F8B83B, 0 0 34px rgba(248, 184, 59, 0.85);
-    transform: scale(1);
-  }
-  25% {
-    background-color: #006692;
-    box-shadow: 0 0 20px #006692, 0 0 38px rgba(0, 102, 146, 0.9);
-    transform: scale(1.2);
-  }
-  50% {
-    background-color: #F59E0B;
-    box-shadow: 0 0 22px #F59E0B, 0 0 42px rgba(245, 158, 11, 0.95);
-    transform: scale(1.05);
-  }
-  75% {
-    background-color: #003B5C;
-    box-shadow: 0 0 20px #003B5C, 0 0 38px rgba(0, 59, 92, 0.9);
-    transform: scale(1.2);
+/* The post is pinned beside the About text (About.tsx), so the whole post has to fit on screen: on
+   short screens the photo trims from the bottom. 76px pinned top + 16px gap, 17cqw head room,
+   185px post header and actions. */
+@media (min-width: 768px) {
+  .post-frame {
+    /* A set width, or the aspect ratio would shrink the width along with the height. */
+    width: 100%;
+    max-height: calc(100dvh - 92px - 17cqw - 185px);
   }
 }
-
-.animate-secretPulseColor {
-  animation: secretPulseColor 3.2s ease-in-out infinite;
+/* Only the head, above the window: x 622-796 of the image, so the rectangle's top edge never shows. */
+.post-head {
+  clip-path: inset(-200% calc((var(--x) + var(--w) - 796) / var(--w) * 100%) 100% calc((622 - var(--x)) / var(--w) * 100%));
 }
-
-/* Circle Unmorph Exit Animation */
-@keyframes circleUnmorph {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.05);
-    opacity: 0;
-  }
+.post-photo {
+  position: absolute;
+  left: calc(var(--x) / var(--w) * -100%);
+  top: 0;
+  /* Margins resolve against width, so the photo stays put when a short screen trims the window's height. */
+  margin-top: calc(var(--y) / var(--w) * -100%);
+  width: calc(1448 / var(--w) * 100%);
+  max-width: none;
+  height: auto;
 }
-
-.animate-circleUnmorph {
-  animation: circleUnmorph 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.heart-pop {
+  translate: -50% -50%;
+  opacity: 0;
 }
-
-/* Circle Morph Entry Animation */
-@keyframes circleMorph {
-  0% {
-    transform: scale(0.05);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .heart-pop {
+    animation: heart-pop 700ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
-
-.animate-circleMorph {
-  animation: circleMorph 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+@keyframes heart-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  25% { opacity: 1; transform: scale(1.1); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
 }
 
-/* Ultra High-Clarity Pure Glass Material (10x Cleared) */
-.apple-real-glass {
-  background: rgba(255, 255, 255, 0.05) !important;
-  backdrop-filter: blur(6px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(6px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.7) !important;
-  box-shadow: 
-    0 8px 32px rgba(31, 41, 61, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+/* The alter ego's takeover (src/lib/takeover.ts): Pantone Saffron bars that slice across the whole
+   screen, with a navy title stamped on them while the site's words swap underneath. */
+.takeover {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
 }
-
-.dark .apple-real-glass {
-  background: rgba(15, 27, 45, 0.08) !important;
-  backdrop-filter: blur(6px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(6px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+.takeover i {
+  display: block;
+  background: #ffb012;
+  transform: scaleX(0);
+  /* A hairline seam between bars, so the slices read as slices. */
+  box-shadow: 0 1px 0 rgb(8 32 82 / 0.18);
 }
-
-/* ==========================================================================
-   GLOSSY SHINE METALLIC TEXT ANIMATION (ONE SLOW, SILKY SLIDE PASS EVERY 10 SECONDS)
-   ========================================================================== */
-@keyframes textShinePass {
-  0% {
-    background-position: 250% 0;
-  }
-  35% {
-    background-position: -150% 0;
-  }
-  100% {
-    background-position: -150% 0;
-  }
+.takeover-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6em;
+  color: #082052;
+  opacity: 0;
 }
-
-.glossy-shine-text {
-  background: linear-gradient(
-    115deg,
-    #e2ac3b 0%,
-    #e2ac3b 30%,
-    #ffffff 46%,
-    #fff8db 52%,
-    #e2ac3b 68%,
-    #e2ac3b 100%
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: textShinePass 10s cubic-bezier(0.4, 0.0, 0.2, 1) infinite;
-  display: inline-block;
+.takeover-title strong {
+  font-family: var(--font-display), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(72px, 16vw, 240px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
 }
-
-.dark .glossy-shine-text {
-  background: linear-gradient(
-    115deg,
-    #f5b942 0%,
-    #f5b942 30%,
-    #ffffff 46%,
-    #fffbeb 52%,
-    #f5b942 68%,
-    #f5b942 100%
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: textShinePass 10s cubic-bezier(0.4, 0.0, 0.2, 1) infinite;
-  display: inline-block;
+.takeover-title span {
+  font-size: clamp(12px, 1.4vw, 16px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4em;
 }
-

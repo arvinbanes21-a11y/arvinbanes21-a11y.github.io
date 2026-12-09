@@ -6,22 +6,19 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test src/content/site.test.ts src/lib/intro.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@react-three/rapier": "^1.5.0",
     "@types/three": "^0.185.4",
-    "clsx": "^2.1.1",
-    "firebase": "^10.12.2",
     "gsap": "^3.15.0",
-    "lucide-react": "^0.395.0",
     "meshline": "^3.3.1",
     "next": "^14.2.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.3.0",
     "three": "^0.180.0"
   },
   "devDependencies": {

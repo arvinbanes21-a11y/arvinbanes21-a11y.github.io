@@ -1,33 +1,41 @@
 import './globals.css';
 import { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { ThemeProvider } from '@/context/ThemeContext';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import PerformanceBackground from '@/components/PerformanceBackground';
+import { Anton, Archivo, Dela_Gothic_One } from 'next/font/google';
+import { profile } from '@/content/site';
+import PageWaves from '@/components/PageWaves';
+import Nav from '@/components/Nav';
+import HeadingIntros from '@/components/HeadingIntros';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Tall condensed caps for headings and a plain grotesk for text.
+const display = Anton({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
+const sans = Archivo({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+// A heavy gothic for the hero name's katakana alias. Not preloaded: only its katakana chunk loads.
+const jp = Dela_Gothic_One({ weight: '400', variable: '--font-jp', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
-  title: 'Arvin Banes — Personal Portfolio & Alter-Ego',
-  description: 'Multi-disciplinary portfolio of Arvin Banes featuring interactive particle background and alter-ego dark mode.',
+  title: `${profile.name} | AI-powered web and mobile apps`,
+  description: profile.headline,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+// Runs before the first paint: `dark` restores the visitor's dark mode (the nav toggle) without a
+// flash of the light page, `js` lets the intros hide what they are about to bring in, and
+// `splash` arms the opener, only on the home page from the top with motion allowed. The opener
+// ends at the top of the page, so a reload doesn't restore the old scroll position under it.
+const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('theme')==='dark')d.classList.add('dark')}catch(e){}if(location.pathname==='/'&&!location.hash&&matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('splash');history.scrollRestoration='manual'}})()`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`scroll-smooth ${inter.variable}`}>
-      <body className="min-h-[100dvh] flex flex-col antialiased relative">
-        <ThemeProvider>
-          <PerformanceBackground />
-          
-          <Navbar />
-          <main className="flex-grow relative z-10">{children}</main>
-          <Footer />
-        </ThemeProvider>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${jp.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
+      <body>
+        <PageWaves />
+        <div className="breath-shade" aria-hidden />
+        <div className="grain" aria-hidden />
+        <Nav />
+        {children}
+        <HeadingIntros />
       </body>
     </html>
   );
