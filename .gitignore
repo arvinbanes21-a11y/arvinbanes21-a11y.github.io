@@ -38,3 +38,8 @@ yarn-error.log*
 /*.jpeg
 /*Resume*.pdf
 /*Gemini*.png
+
+# Local-only: desktop launch config and unused source photos
+/.claude/launch.json
+/aboutPP.png
+/bioPic.jpg
