@@ -17,71 +17,26 @@ useGLTF.preload('/lanyard/card.glb');
 const BLANK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-// Woven strap texture with the name printed along it. The lanyard is two of these side by side.
-function makeStrapPattern({ top, mid, bottom, text, weave }: {
-  top: string; mid: string; bottom: string; text?: string; weave: string;
-}) {
+// A plain ribbon texture in one flat colour: any shading, weave or printed name read as stripes.
+function makeStrapPattern(color: string) {
   if (typeof document === 'undefined') return BLANK_PIXEL;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 64;
+  canvas.width = canvas.height = 4;
   const ctx = canvas.getContext('2d');
   if (!ctx) return BLANK_PIXEL;
-
-  const grad = ctx.createLinearGradient(0, 0, 0, 64);
-  grad.addColorStop(0, top);
-  grad.addColorStop(0.5, mid);
-  grad.addColorStop(1, bottom);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 64);
-
-  // Fine woven ribbing
-  ctx.strokeStyle = 'rgba(248, 240, 229, 0.10)';
-  ctx.lineWidth = 1;
-  for (let y = 0; y < 64; y += 3) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(1024, y);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = weave;
-  for (let x = 0; x < 1024; x += 5) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 64);
-    ctx.stroke();
-  }
-
-  if (!text) return canvas.toDataURL();
-  ctx.font = '600 22px sans-serif';
-  ctx.fillStyle = text;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const textString = 'ARVIN F. BAÑES   ·   ';
-  const patternWidth = 340;
-  for (let x = patternWidth / 2; x < 1024 + patternWidth; x += patternWidth) {
-    ctx.fillText(textString, x, 33);
-  }
-
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 4, 4);
   return canvas.toDataURL();
 }
 
-// Plain red: the cream name read as a white streak down the ribbon.
-const RED_STRAP = makeStrapPattern({
-  top: '#C62B34', mid: '#A11D27', bottom: '#7A121B',
-  weave: 'rgba(60, 6, 12, 0.4)',
-});
+const RED_STRAP = makeStrapPattern('#A11D27');
+const GOLD_STRAP = makeStrapPattern('#C9A227');
 // ponytail: hand-tuned. How far each ribbon sits off the strap's centre line, in world units:
 // half a ribbon's drawn width plus a hairline gap. Raise it if the ribbons overlap.
 const RIBBON_OFFSET = 0.1;
 // ponytail: hand-tuned. How much each ribbon spreads per unit of strap length above the clip,
 // so the pair opens into a V like a lanyard worn round the neck. 0 hangs them side by side.
 const V_SPREAD = 0.25;
-// Cream text is hard to read on gold, so the gold ribbon prints in navy.
-const GOLD_STRAP = makeStrapPattern({
-  top: '#E0B84A', mid: '#C9A227', bottom: '#9C7A18',
-  text: '#0B1F4D', weave: 'rgba(90, 64, 10, 0.3)',
-});
 
 // ponytail: hand-tuned; raise if the idle sway is invisible, lower if the card swings.
 const SWAY_FORCE = 0.2;
