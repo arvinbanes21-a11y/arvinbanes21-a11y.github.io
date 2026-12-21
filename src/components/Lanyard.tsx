@@ -19,7 +19,7 @@ const BLANK_PIXEL =
 
 // Woven strap texture with the name printed along it. The lanyard is two of these side by side.
 function makeStrapPattern({ top, mid, bottom, text, weave }: {
-  top: string; mid: string; bottom: string; text: string; weave: string;
+  top: string; mid: string; bottom: string; text?: string; weave: string;
 }) {
   if (typeof document === 'undefined') return BLANK_PIXEL;
   const canvas = document.createElement('canvas');
@@ -52,6 +52,7 @@ function makeStrapPattern({ top, mid, bottom, text, weave }: {
     ctx.stroke();
   }
 
+  if (!text) return canvas.toDataURL();
   ctx.font = '600 22px sans-serif';
   ctx.fillStyle = text;
   ctx.textAlign = 'center';
@@ -65,9 +66,10 @@ function makeStrapPattern({ top, mid, bottom, text, weave }: {
   return canvas.toDataURL();
 }
 
+// Plain red: the cream name read as a white streak down the ribbon.
 const RED_STRAP = makeStrapPattern({
   top: '#C62B34', mid: '#A11D27', bottom: '#7A121B',
-  text: '#F8F0E5', weave: 'rgba(60, 6, 12, 0.4)',
+  weave: 'rgba(60, 6, 12, 0.4)',
 });
 // ponytail: hand-tuned. How far each ribbon sits off the strap's centre line, in world units:
 // half a ribbon's drawn width plus a hairline gap. Raise it if the ribbons overlap.
