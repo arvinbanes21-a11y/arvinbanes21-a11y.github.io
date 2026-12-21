@@ -17,8 +17,10 @@ useGLTF.preload('/lanyard/card.glb');
 const BLANK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-// Woven navy strap texture with the name printed in cream.
-const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
+// Woven strap texture with the name printed along it. The lanyard is two of these side by side.
+function makeStrapPattern({ top, mid, bottom, text, stripe, weave }: {
+  top: string; mid: string; bottom: string; text: string; stripe: string; weave: string;
+}) {
   if (typeof document === 'undefined') return BLANK_PIXEL;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -27,9 +29,9 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
   if (!ctx) return BLANK_PIXEL;
 
   const grad = ctx.createLinearGradient(0, 0, 0, 64);
-  grad.addColorStop(0, '#0B2A66');
-  grad.addColorStop(0.5, '#082052');
-  grad.addColorStop(1, '#05163A');
+  grad.addColorStop(0, top);
+  grad.addColorStop(0.5, mid);
+  grad.addColorStop(1, bottom);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 64);
 
@@ -42,7 +44,7 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
     ctx.lineTo(1024, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = 'rgba(5, 22, 58, 0.45)';
+  ctx.strokeStyle = weave;
   for (let x = 0; x < 1024; x += 5) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -50,13 +52,13 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
     ctx.stroke();
   }
 
-  // Cream edge pinstripes
-  ctx.fillStyle = 'rgba(248, 240, 229, 0.5)';
+  // Edge pinstripes
+  ctx.fillStyle = stripe;
   ctx.fillRect(0, 1, 1024, 2);
   ctx.fillRect(0, 61, 1024, 2);
 
   ctx.font = '600 22px sans-serif';
-  ctx.fillStyle = '#F8F0E5';
+  ctx.fillStyle = text;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const textString = 'ARVIN F. BAÑES   ·   ';
@@ -66,7 +68,20 @@ const DEFAULT_WOVEN_STRAP_PATTERN = (() => {
   }
 
   return canvas.toDataURL();
-})();
+}
+
+const RED_STRAP = makeStrapPattern({
+  top: '#C62B34', mid: '#A11D27', bottom: '#7A121B',
+  text: '#F8F0E5', stripe: 'rgba(248, 240, 229, 0.5)', weave: 'rgba(60, 6, 12, 0.4)',
+});
+// ponytail: hand-tuned. How far each ribbon sits off the strap's centre line, in world units:
+// half a ribbon's drawn width plus a hairline gap. Raise it if the ribbons overlap.
+const RIBBON_OFFSET = 0.06;
+// Cream text is hard to read on gold, so the gold ribbon prints in navy.
+const GOLD_STRAP = makeStrapPattern({
+  top: '#E0B84A', mid: '#C9A227', bottom: '#9C7A18',
+  text: '#0B1F4D', stripe: 'rgba(11, 31, 77, 0.35)', weave: 'rgba(90, 64, 10, 0.3)',
+});
 
 // ponytail: hand-tuned; raise if the idle sway is invisible, lower if the card swings.
 const SWAY_FORCE = 0.2;
@@ -244,7 +259,8 @@ function Band({
   turnRef?: React.MutableRefObject<number>;
   backLines?: string[];
 }) {
-  const bandRef = useRef<THREE.Mesh>(null!);
+  const redBandRef = useRef<THREE.Mesh>(null!);
+  const goldBandRef = useRef<THREE.Mesh>(null!);
   const fixedRef = useRef<any>(null!);
   const j1 = useRef<any>(null!);
   const j2 = useRef<any>(null!);
@@ -252,13 +268,14 @@ function Band({
   const cardRef = useRef<any>(null!);
 
   const vec = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
   const ang = new THREE.Vector3();
   const dir = new THREE.Vector3();
 
   const segmentProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 2, linearDamping: 2 } as const;
 
   const { nodes, materials } = useGLTF('/lanyard/card.glb') as any;
-  const strapTexture = useTexture(lanyardImage || DEFAULT_WOVEN_STRAP_PATTERN);
+  const [redStrap, goldStrap] = useTexture([lanyardImage || RED_STRAP, lanyardImage || GOLD_STRAP]);
 
   const frontTex = useTexture(frontImage || BLANK_PIXEL);
   const backTex = useTexture(backImage || BLANK_PIXEL);
@@ -414,9 +431,19 @@ function Band({
       curve.points[2].copy(j1.current.translation());
       curve.points[3].copy(fixedRef.current.translation());
 
-      if (bandRef.current && bandRef.current.geometry) {
-        (bandRef.current.geometry as any).setPoints(curve.getPoints(quality === 'balanced' ? 16 : 32));
-      }
+      // Two ribbons, red on the left and gold on the right, each pushed sideways off the
+      // strap's centre line so they hang side by side and swing as one.
+      const points = curve.getPoints(quality === 'balanced' ? 16 : 32);
+      [redBandRef, goldBandRef].forEach((ref, side) => {
+        const geometry = ref.current?.geometry as any;
+        if (!geometry) return;
+        const sign = side === 0 ? 1 : -1;
+        geometry.setPoints(points.map((p, i) => {
+          curve.getTangent(i / (points.length - 1), tangent);
+          // The in-plane normal of the strap; the camera looks down z, so "sideways" is x/y.
+          return new THREE.Vector3(p.x - tangent.y * RIBBON_OFFSET * sign, p.y + tangent.x * RIBBON_OFFSET * sign, p.z);
+        }));
+      });
 
       // Idle sway on the shared breath, as if in a soft breeze.
       swayTime.current += delta;
@@ -440,7 +467,7 @@ function Band({
     }
   });
 
-  strapTexture.wrapS = strapTexture.wrapT = THREE.RepeatWrapping;
+  redStrap.wrapS = redStrap.wrapT = goldStrap.wrapS = goldStrap.wrapT = THREE.RepeatWrapping;
 
   return (
     <>
@@ -507,7 +534,7 @@ function Band({
         </RigidBody>
       </group>
 
-      <mesh ref={bandRef}>
+      <mesh ref={redBandRef}>
         {/* @ts-ignore */}
         <meshLineGeometry />
         {/* @ts-ignore */}
@@ -516,7 +543,21 @@ function Band({
           depthTest={true}
           resolution={[1000, 1000]}
           useMap={1}
-          map={strapTexture}
+          map={redStrap}
+          repeat={[-3, 1]}
+          lineWidth={lanyardWidth}
+        />
+      </mesh>
+      <mesh ref={goldBandRef}>
+        {/* @ts-ignore */}
+        <meshLineGeometry />
+        {/* @ts-ignore */}
+        <meshLineMaterial
+          color={lanyardColor}
+          depthTest={true}
+          resolution={[1000, 1000]}
+          useMap={1}
+          map={goldStrap}
           repeat={[-3, 1]}
           lineWidth={lanyardWidth}
         />
