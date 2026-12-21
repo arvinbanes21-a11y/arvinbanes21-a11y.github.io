@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AdaptiveLanyard from '@/components/AdaptiveLanyard';
 import Splash from '@/components/Splash';
 import { useMagnet } from '@/hooks/useMagnet';
+import { usePerformanceProfile } from '@/hooks/usePerformanceProfile';
 import { setNavTone } from '@/lib/navTone';
 import { flicker, glitchFrame, GLITCH_FRAMES } from '@/lib/intro';
 import { profile } from '@/content/site';
@@ -16,6 +17,10 @@ import { alter as ego } from '@/content/alter';
 const CARD_BACK = [profile.currently];
 const CARD_BACK_ALTER = [ego.currently];
 const PANEL_ROTATE = -35;
+// Phones: the lanyard canvas fills the whole hero so the strap hangs from the top edge, not mid-air.
+// A wider view keeps the card the size it was in its old 62vh box, raised so the card stays low,
+// and shifted so the strap runs down the right of the name.
+const PHONE_CAMERA = { position: [-1.25, -0.8, 20] as [number, number, number], fov: 36 };
 
 const buttonClass = 'inline-block rounded px-7 py-3.5 text-sm font-semibold';
 // The signature recording, played at twice Arvin's pen speed: how long it takes to write
@@ -71,6 +76,7 @@ function HeroText({ inverse = false, contactRef, nameRef }: { inverse?: boolean;
 
 export default function Hero() {
   const alter = useAlter();
+  const { isMobile } = usePerformanceProfile();
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
@@ -262,10 +268,11 @@ export default function Hero() {
           aria-hidden
           className="tone-fixed pointer-events-none invisible absolute left-1/2 top-1/2 z-[2] h-[300vmax] w-[300vmax] bg-navy"
         />
-        {/* No z-index on the grid or the text wrapper: the navy text stays under the sweeping panel,
-            the cream copy and the card above it. */}
-        <div className="mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 items-center gap-6 px-4 pt-24 md:grid-cols-[1.15fr_0.85fr] md:px-10 md:pt-0">
-          <div className="relative">
+        {/* From md up, no z-index on the grid or the text wrapper: the navy text stays under the
+            sweeping panel, the cream copy and the card above it. */}
+        <div className="relative mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 content-start gap-6 px-4 pt-24 md:static md:grid-cols-[1.15fr_0.85fr] md:content-normal md:items-center md:px-10 md:pt-0">
+          {/* Phones: the text sits above the full-height lanyard canvas, so the strap passes behind it. */}
+          <div className="relative z-[4] md:z-auto">
             <HeroText contactRef={contactRef} nameRef={nameRef} />
             <div
               ref={copyRef}
@@ -275,8 +282,11 @@ export default function Hero() {
               <HeroText inverse />
             </div>
           </div>
-          <div className="relative z-[3] h-[62vh] md:h-[100dvh]">
-            <AdaptiveLanyard frontImage={alter ? ego.portraitUrl : profile.portraitUrl} backLines={alter ? CARD_BACK_ALTER : CARD_BACK} turnRef={turnRef} />
+          <div className="absolute inset-0 z-[3] md:relative md:inset-auto md:h-[100dvh]">
+            <AdaptiveLanyard
+              key={isMobile ? 'phone' : 'wide'}
+              {...(isMobile ? PHONE_CAMERA : {})}
+              frontImage={alter ? ego.portraitUrl : profile.portraitUrl} backLines={alter ? CARD_BACK_ALTER : CARD_BACK} turnRef={turnRef} />
           </div>
         </div>
       </section>

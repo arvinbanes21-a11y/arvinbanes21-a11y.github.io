@@ -177,7 +177,9 @@ export default function Lanyard({
       style={{ touchAction: quality === 'balanced' ? 'pan-y' : 'none' }}
     >
       <Canvas
-        camera={{ position, fov }}
+        // A set rotation stops r3f aiming the camera at the origin, so an offset position
+        // slides the view instead of turning it (the phone hero shifts it this way).
+        camera={{ position, fov, rotation: [0, 0, 0] }}
         fallback={null}
         // Phones are 2-3x density: rendering at 1x without antialiasing made the
         // card's thin edges stair-step. Balanced mode still caps the frame rate.
