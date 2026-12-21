@@ -77,6 +77,9 @@ const RED_STRAP = makeStrapPattern({
 // ponytail: hand-tuned. How far each ribbon sits off the strap's centre line, in world units:
 // half a ribbon's drawn width plus a hairline gap. Raise it if the ribbons overlap.
 const RIBBON_OFFSET = 0.06;
+// ponytail: hand-tuned. How much each ribbon spreads per unit of strap length above the clip,
+// so the pair opens into a V like a lanyard worn round the neck. 0 hangs them side by side.
+const V_SPREAD = 0.25;
 // Cream text is hard to read on gold, so the gold ribbon prints in navy.
 const GOLD_STRAP = makeStrapPattern({
   top: '#E0B84A', mid: '#C9A227', bottom: '#9C7A18',
@@ -431,9 +434,12 @@ function Band({
       curve.points[2].copy(j1.current.translation());
       curve.points[3].copy(fixedRef.current.translation());
 
-      // Two ribbons, red on the left and gold on the right, each pushed sideways off the
-      // strap's centre line so they hang side by side and swing as one.
+      // Two ribbons, red on the left and gold on the right, pushed sideways off the strap's
+      // centre line: together at the clip, opening into a V the further up the strap they go.
+      // The curve starts at j3 (the clip), so the running length measures height above it.
       const points = curve.getPoints(quality === 'balanced' ? 16 : 32);
+      let run = 0;
+      const offsets = points.map((p, i) => RIBBON_OFFSET + V_SPREAD * (run += i ? p.distanceTo(points[i - 1]) : 0));
       [redBandRef, goldBandRef].forEach((ref, side) => {
         const geometry = ref.current?.geometry as any;
         if (!geometry) return;
@@ -441,7 +447,8 @@ function Band({
         geometry.setPoints(points.map((p, i) => {
           curve.getTangent(i / (points.length - 1), tangent);
           // The in-plane normal of the strap; the camera looks down z, so "sideways" is x/y.
-          return new THREE.Vector3(p.x - tangent.y * RIBBON_OFFSET * sign, p.y + tangent.x * RIBBON_OFFSET * sign, p.z);
+          const offset = offsets[i] * sign;
+          return new THREE.Vector3(p.x - tangent.y * offset, p.y + tangent.x * offset, p.z);
         }));
       });
 
