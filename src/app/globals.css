@@ -201,12 +201,10 @@ html.dark .grain {
   pointer-events: none;
 }
 .static-lanyard-strap {
-  width: 32px;
+  width: 44px;
   height: 38%;
   /* Two ribbons, red and gold, matching the 3D lanyard. */
-  background:
-    repeating-linear-gradient(0deg, rgb(248 240 229 / 0.08) 0 2px, transparent 2px 5px),
-    linear-gradient(90deg, #a11d27 0 15px, transparent 15px 17px, #c9a227 17px);
+  background: linear-gradient(90deg, #a11d27 0 21px, transparent 21px 23px, #c9a227 23px);
 }
 .static-lanyard-clip {
   width: 42px;

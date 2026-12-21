@@ -18,8 +18,8 @@ const BLANK_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 // Woven strap texture with the name printed along it. The lanyard is two of these side by side.
-function makeStrapPattern({ top, mid, bottom, text, stripe, weave }: {
-  top: string; mid: string; bottom: string; text: string; stripe: string; weave: string;
+function makeStrapPattern({ top, mid, bottom, text, weave }: {
+  top: string; mid: string; bottom: string; text: string; weave: string;
 }) {
   if (typeof document === 'undefined') return BLANK_PIXEL;
   const canvas = document.createElement('canvas');
@@ -52,11 +52,6 @@ function makeStrapPattern({ top, mid, bottom, text, stripe, weave }: {
     ctx.stroke();
   }
 
-  // Edge pinstripes
-  ctx.fillStyle = stripe;
-  ctx.fillRect(0, 1, 1024, 2);
-  ctx.fillRect(0, 61, 1024, 2);
-
   ctx.font = '600 22px sans-serif';
   ctx.fillStyle = text;
   ctx.textAlign = 'center';
@@ -72,18 +67,18 @@ function makeStrapPattern({ top, mid, bottom, text, stripe, weave }: {
 
 const RED_STRAP = makeStrapPattern({
   top: '#C62B34', mid: '#A11D27', bottom: '#7A121B',
-  text: '#F8F0E5', stripe: 'rgba(248, 240, 229, 0.5)', weave: 'rgba(60, 6, 12, 0.4)',
+  text: '#F8F0E5', weave: 'rgba(60, 6, 12, 0.4)',
 });
 // ponytail: hand-tuned. How far each ribbon sits off the strap's centre line, in world units:
 // half a ribbon's drawn width plus a hairline gap. Raise it if the ribbons overlap.
-const RIBBON_OFFSET = 0.06;
+const RIBBON_OFFSET = 0.1;
 // ponytail: hand-tuned. How much each ribbon spreads per unit of strap length above the clip,
 // so the pair opens into a V like a lanyard worn round the neck. 0 hangs them side by side.
 const V_SPREAD = 0.25;
 // Cream text is hard to read on gold, so the gold ribbon prints in navy.
 const GOLD_STRAP = makeStrapPattern({
   top: '#E0B84A', mid: '#C9A227', bottom: '#9C7A18',
-  text: '#0B1F4D', stripe: 'rgba(11, 31, 77, 0.35)', weave: 'rgba(90, 64, 10, 0.3)',
+  text: '#0B1F4D', weave: 'rgba(90, 64, 10, 0.3)',
 });
 
 // ponytail: hand-tuned; raise if the idle sway is invisible, lower if the card swings.
@@ -150,7 +145,7 @@ export default function Lanyard({
   backImage = null,
   imageFit = 'cover',
   lanyardColor = '#ffffff',
-  lanyardWidth = 0.75,
+  lanyardWidth = 1.2,
   lanyardImage = null,
   quality = 'full',
   onReady,
