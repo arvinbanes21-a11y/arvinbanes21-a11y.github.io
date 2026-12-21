@@ -129,7 +129,9 @@ export default function Hero() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.set(panelRef.current, { xPercent: -50, yPercent: -50, rotate: PANEL_ROTATE, x: '-150vmax', y: '200vmax', visibility: 'visible' });
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 },
+        // Touch scrolling already carries its own momentum; smoothing on top of it made the
+        // panel trail the finger, so phones follow the scroll directly.
+        scrollTrigger: { trigger: sectionRef.current, start: 'top top', end: '+=100%', pin: true, scrub: ScrollTrigger.isTouch === 1 ? true : 0.6 },
         // On the timeline, not the trigger: this runs every scrub frame, so the turn and
         // the nav tone follow the smoothed panel rather than the raw scroll position.
         onUpdate: () => {
@@ -262,7 +264,7 @@ export default function Hero() {
 
   return (
     <>
-      <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100dvh] overflow-clip">
+      <section ref={sectionRef} id="top" data-tone="cream" className="min-h-[100svh] overflow-clip">
         <div
           ref={panelRef}
           aria-hidden
@@ -270,7 +272,7 @@ export default function Hero() {
         />
         {/* From md up, no z-index on the grid or the text wrapper: the navy text stays under the
             sweeping panel, the cream copy and the card above it. */}
-        <div className="relative mx-auto grid min-h-[100dvh] max-w-[1200px] grid-cols-1 content-start gap-6 px-4 pt-24 md:static md:grid-cols-[1.15fr_0.85fr] md:content-normal md:items-center md:px-10 md:pt-0">
+        <div className="relative mx-auto grid min-h-[100svh] max-w-[1200px] grid-cols-1 content-start gap-6 px-4 pt-24 md:static md:grid-cols-[1.15fr_0.85fr] md:content-normal md:items-center md:px-10 md:pt-0">
           {/* Phones: the text sits above the full-height lanyard canvas, so the strap passes behind it. */}
           <div className="relative z-[4] md:z-auto">
             <HeroText contactRef={contactRef} nameRef={nameRef} />

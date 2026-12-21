@@ -151,6 +151,9 @@ export default function Lanyard({
         // slides the view instead of turning it (the phone hero shifts it this way).
         camera={{ position, fov, rotation: [0, 0, 0] }}
         fallback={null}
+        // Don't re-measure on every scroll: the pinned hero moves the canvas while you scroll,
+        // and pointer events use offsetX/Y, so its page position is never needed.
+        resize={{ scroll: false }}
         // Phones are 2-3x density: rendering at 1x without antialiasing made the
         // card's thin edges stair-step. Phones cap at 1.5x: the canvas fills the whole hero there,
         // and 2x drew 1.8x the pixels for edges antialiasing already smooths. 30fps cap as well.

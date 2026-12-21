@@ -86,7 +86,7 @@ export default function ContactForm() {
   };
 
   return (
-    <section id="contact" data-tone="navy" className="flex min-h-[100dvh] flex-col justify-between bg-navy pb-10 pt-40 text-cream">
+    <section id="contact" data-tone="navy" className="flex min-h-[100svh] flex-col justify-between bg-navy pb-10 pt-40 text-cream">
       <div className="mx-auto grid w-full max-w-[1200px] gap-16 px-4 md:grid-cols-2 md:px-10">
         <div>
           <h2 data-intro="view" className="breathe-scale font-display uppercase text-[clamp(52px,7vw,100px)] leading-[1.02] tracking-[-0.02em]">
