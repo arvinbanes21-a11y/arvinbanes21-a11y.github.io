@@ -33,7 +33,7 @@ const RED_STRAP = makeStrapPattern('#A11D27');
 const GOLD_STRAP = makeStrapPattern('#C9A227');
 // ponytail: hand-tuned. How far each ribbon sits off the strap's centre line, in world units:
 // half a ribbon's drawn width plus a hairline gap. Raise it if the ribbons overlap.
-const RIBBON_OFFSET = 0.1;
+const RIBBON_OFFSET = 0.14;
 // ponytail: hand-tuned. How much each ribbon spreads per unit of strap length above the clip,
 // so the pair opens into a V like a lanyard worn round the neck. 0 hangs them side by side.
 const V_SPREAD = 0.25;
@@ -102,7 +102,7 @@ export default function Lanyard({
   backImage = null,
   imageFit = 'cover',
   lanyardColor = '#ffffff',
-  lanyardWidth = 1.2,
+  lanyardWidth = 1.7,
   lanyardImage = null,
   quality = 'full',
   onReady,
