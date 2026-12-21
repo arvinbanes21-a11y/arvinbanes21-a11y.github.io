@@ -152,8 +152,9 @@ export default function Lanyard({
         camera={{ position, fov, rotation: [0, 0, 0] }}
         fallback={null}
         // Phones are 2-3x density: rendering at 1x without antialiasing made the
-        // card's thin edges stair-step. Balanced mode still caps the frame rate.
-        dpr={[1, 2]}
+        // card's thin edges stair-step. Phones cap at 1.5x: the canvas fills the whole hero there,
+        // and 2x drew 1.8x the pixels for edges antialiasing already smooths. 30fps cap as well.
+        dpr={quality === 'balanced' ? [1, 1.5] : [1, 2]}
         frameloop={quality === 'balanced' ? 'never' : (isActive ? 'always' : 'never')}
         gl={{
           alpha: transparent,

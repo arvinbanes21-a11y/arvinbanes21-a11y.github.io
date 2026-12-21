@@ -541,3 +541,16 @@ html[data-nav-tone='navy'] .site-nav {
   text-transform: uppercase;
   letter-spacing: 0.4em;
 }
+
+/* Phones: the 3D lanyard redraws under the nav and under these full-screen layers every frame,
+   so a live backdrop blur and blended overlays cost a phone GPU far more than they show. */
+@media (max-width: 767px), (pointer: coarse) {
+  .site-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .grain,
+  .breath-shade {
+    display: none;
+  }
+}
